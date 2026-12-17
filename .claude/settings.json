@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo REQUIRED FIRST STEP: call the Skill tool with skill caveman:caveman before doing anything else, and keep it active all session. Chat replies only: files, docs, commit messages and code are written in normal style; code comments may be caveman. Stop only if user says stop caveman or normal mode."
+            "command": "echo 'REQUIRED FIRST STEP: call the Skill tool with skill caveman:caveman before doing anything else, and keep it active all session. Chat replies only: files, docs, commit messages and code are written in normal style, and code comments may be caveman. Stop only if user says stop caveman or normal mode.'"
           }
         ]
       }
