@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: PLAN.md 태스크 하나의 코드와 테스트를 작성한다. main이 태스크 번호와 수정 가능 경로를 주고 위임한다.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: sonnet
 skills:
   - caveman:caveman
