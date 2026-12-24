@@ -22,7 +22,7 @@
   },
   "overrides": [
     {
-      "includes": ["apps/web/**", "apps/app/**", "packages/**"],
+      "includes": ["apps/**", "packages/**"],
       "linter": {
         "rules": {
           "style": {
@@ -32,7 +32,7 @@
                 "patterns": [
                   {
                     "group": ["@modakpin/db", "@modakpin/db/**"],
-                    "message": "packages/db는 worker와 jobs에서만 import할 수 있습니다."
+                    "message": "packages/db는 jobs에서만 import할 수 있습니다."
                   }
                 ]
               }

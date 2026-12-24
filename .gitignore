@@ -2,9 +2,11 @@ node_modules
 .turbo
 .next
 out
+dist
 .wrangler
 .env*
 !.env.example
 .dev.vars
 apps/web/data/camps.json
+apps/web/public/camps.json
 .token-optimizer/
