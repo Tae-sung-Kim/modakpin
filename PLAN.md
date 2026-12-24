@@ -320,7 +320,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
     - **빈 패키지 통과**: 각 패키지 `test` 스크립트는 `vitest run --passWithNoTests`. 테스트·입력 파일이 아직 없어도 7장 공통 검증이 통과해야 한다
     - 로컬 env 위치: `jobs/*`와 `packages/db`는 루트 `.env.local`, `apps/worker`는 `apps/worker/.dev.vars`, `apps/web`은 `apps/web/.env.local`(`NEXT_PUBLIC_*`만). `.env.example`에 어느 값이 어느 파일에 가는지 적는다
   - 완료 조건: `pnpm install && pnpm typecheck && pnpm lint && pnpm test` 통과 (빈 패키지 포함), `git status`에 `.token-optimizer`·빌드 산출물이 안 보임, `.husky/pre-commit` 존재, 린트 오류가 있는 파일을 스테이징하고 `git commit`하면 막히는 것을 확인(확인 후 되돌림)
-- [ ] **T0-2 CI**
+- [x] **T0-2 CI**
   - 작업: `.github/workflows/ci.yml` — install → typecheck → lint → test → build (DB 없이 통과해야 함: 스냅샷이 없으면 `camps.sample.json`으로 빌드). 트리거는 `develop`, `main` push와 PR
   - 완료 조건: 워크플로 YAML 파싱 성공(node로 확인) + 워크플로의 각 명령이 로컬에서 통과. push 후 녹색 확인은 사람이 한다 (`gh` 미설치, 11장)
 - [x] **T0-3 CLAUDE.md 작성** (루프 시작 전 사람과 함께 선작성 — 2026-12-17)
