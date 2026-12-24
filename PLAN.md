@@ -160,6 +160,7 @@ modakpin/
 ├─ .github/workflows/
 │  ├─ ci.yml                      # PR/push: typecheck, lint, test, build
 │  └─ daily.yml                   # cron: 동기화 → web 빌드 → wrangler deploy
+├─ scripts/run-loop.sh           # 루프 실행 (9장)
 ├─ .env.example
 ├─ .nvmrc
 ├─ biome.json
@@ -511,17 +512,12 @@ pnpm --filter @modakpin/worker exec wrangler deploy --dry-run # worker를 건드
 
 루프 규칙 원문은 **[CLAUDE.md](CLAUDE.md)** 에 있다 (모든 agent에 자동 주입됨). 규칙을 바꿀 땐 CLAUDE.md만 고친다. 무인 권한은 `.claude/settings.json`(허용: pnpm·node·git add/commit, 금지: `.env*` 읽기, `git push`, `reset --hard`).
 
-**루프 구동 방식 (권장)**: 태스크마다 새 세션을 여는 헤드리스 실행. `/loop`은 터미널이 열려 있어야 하고 한 세션에 컨텍스트가 계속 쌓인다. 예(반복 사이에 `BLOCKED.md`와 HEAD 변화를 확인해 진전이 없으면 멈춘다):
+**루프 구동 방식 (권장)**: 태스크마다 새 세션을 여는 헤드리스 실행. `/loop`은 터미널이 열려 있어야 하고 한 세션에 컨텍스트가 계속 쌓인다. 실행 스크립트는 [scripts/run-loop.sh](scripts/run-loop.sh)이다. `BLOCKED.md`가 생기거나 새 커밋이 없으면 멈춘다.
 
 ```bash
-while [ ! -f BLOCKED.md ] && grep -q '^- \[ \]' PLAN.md; do
-  before=$(git rev-parse HEAD)
-  claude -p "CLAUDE.md 루프 규칙대로 다음 태스크 1개를 처리해" --model sonnet --permission-mode acceptEdits --max-turns 200 --max-budget-usd 5
-  [ "$(git rev-parse HEAD)" = "$before" ] && break
-done
+bash scripts/run-loop.sh      # 태스크 1개
+bash scripts/run-loop.sh 5    # 최대 5개
 ```
-
-옵션 이름(`--max-turns`, `--max-budget-usd` 등)은 실행 전에 `claude --help`로 확인한다. 스크립트 파일(`scripts/run-loop.sh`)은 루프 첫 실행 직전에 만든다.
 
 ### 9.1 에이전트 역할 분담
 
