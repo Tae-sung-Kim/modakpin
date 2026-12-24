@@ -15,7 +15,31 @@
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100, "lineEnding": "lf" },
+  "css": { "parser": { "tailwindDirectives": true } },
   "linter": {
+    "domains": { "react": "recommended" },
     "rules": { "suspicious": { "noExplicitAny": "error" } }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/**", "apps/app/**", "packages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@modakpin/db", "@modakpin/db/**"],
+                    "message": "packages/db는 worker와 jobs에서만 import할 수 있습니다."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
