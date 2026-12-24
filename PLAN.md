@@ -310,11 +310,11 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 
 ### Phase 0 — 저장소 초기화
 
-- [ ] **T0-1 모노레포 골격**
+- [x] **T0-1 모노레포 골격**
   - 작업: pnpm workspace, Turborepo, `packages/config`(tsconfig/biome 공유), `.nvmrc`, `.env.example`(3장 전부), 루트 스크립트(`dev`, `build`, `typecheck`, `lint`, `test`)
     - **`.gitignore`**: `node_modules`, `.turbo`, `.next`, `out`, `.wrangler`, `.env*`(`.env.example` 제외), `.dev.vars`, `apps/web/data/camps.json`, `.token-optimizer/`
     - **`.gitattributes`**: `* text=auto eol=lf` (Windows `autocrlf=true`와 Biome `lineEnding: "lf"` 충돌 방지)
-    - **Biome**: `files.includes`로 `.token-optimizer`, `out`, `.next`, `.turbo`, `.wrangler`, `node_modules` 제외. `vcs.enabled: true`, `vcs.clientKind: "git"`, `vcs.useIgnoreFile: true` (`biome check --staged`가 git 연동을 요구한다)
+    - **Biome**: `files.includes`로 `.token-optimizer`, `.claude`, `*.md`(Biome이 표를 재정렬해 PLAN.md diff가 커짐), `out`, `.next`, `.turbo`, `.wrangler`, `node_modules` 제외. `vcs.enabled: true`, `vcs.clientKind: "git"`, `vcs.useIgnoreFile: true` (`biome check --staged`가 git 연동을 요구한다)
     - **커밋 전 검사 (사람·AI 공통, AI 판단이 아닌 실제 도구)**: `husky`를 루트 devDependency로 추가하고 `"prepare": "husky"` 스크립트를 둔다. `.husky/pre-commit`은 ① `pnpm exec biome check --staged --no-errors-on-unmatched` ② `pnpm typecheck` 를 순서대로 실행하고, 하나라도 실패하면 커밋이 막힌다. 테스트는 느리므로 훅에 넣지 않고 CI와 루프 완료 조건에서 돈다. `--no-verify`와 `HUSKY=0` 우회는 `.claude/settings.json`에서 AI에게 금지한다 (설치 방식은 현재 husky 문서로 확인)
     - **pnpm 12 빌드 스크립트 승인**: `pnpm-workspace.yaml`의 `allowBuilds`(또는 현재 문서의 동등 설정)에 `esbuild`, `workerd`, `sharp` 등을 미리 허용. 승인 안 하면 `pnpm install`이 `ERR_PNPM_IGNORED_BUILDS`로 실패하고, `pnpm approve-builds`는 대화형이라 루프가 못 쓴다. 새 의존성을 추가한 태스크가 이 목록도 갱신한다
     - **빈 패키지 통과**: 각 패키지 `test` 스크립트는 `vitest run --passWithNoTests`. 테스트·입력 파일이 아직 없어도 7장 공통 검증이 통과해야 한다

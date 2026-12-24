@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+  - jobs/*
+
+# Add any new dependency that needs an install script here.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

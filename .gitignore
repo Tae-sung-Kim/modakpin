@@ -1,0 +1,10 @@
+node_modules
+.turbo
+.next
+out
+.wrangler
+.env*
+!.env.example
+.dev.vars
+apps/web/data/camps.json
+.token-optimizer/
