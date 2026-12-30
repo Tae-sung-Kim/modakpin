@@ -9,12 +9,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { addPick, compareLimit } from "@/lib/compare";
 import { parseUrl, toQuery, type UrlState } from "@/lib/filter";
 import { chooseOrigins } from "@/lib/origins";
+import { useRoads } from "@/lib/useRoads";
 import { CampSheet } from "./CampSheet";
 import { CompareBar } from "./CompareBar";
 import { CompareDialog } from "./CompareDialog";
 import { FilterBar } from "./FilterBar";
 import { NearbyList } from "./NearbyList";
 import { OriginDialog } from "./OriginDialog";
+import { RankList } from "./RankList";
 import { SearchBox } from "./SearchBox";
 
 const MY_LOCATION_RADIUS_KM = 30;
@@ -60,6 +62,7 @@ export function CampExplorer() {
   const [origins, setOrigins] = useState<Origin[] | null>(null);
   const [originsFailed, setOriginsFailed] = useState(false);
   const [choosingOrigin, setChoosingOrigin] = useState(false);
+  const [ranking, setRanking] = useState(false);
 
   // 조건, 비교 목록, 지도에서 고른 곳, 출발지는 주소에만 둔다. 공유하거나, 상세 페이지에 갔다가 뒤로 와도 그대로다
   const searchParams = useSearchParams();
@@ -109,6 +112,7 @@ export function CampExplorer() {
   }, [needsOrigins]);
   const chosenOrigins = useMemo(() => chooseOrigins(from, origins ?? []), [from, origins]);
   useEffect(() => map?.setOrigins(chosenOrigins), [map, chosenOrigins]);
+  const roads = useRoads(chosenOrigins.map(({ code }) => code));
 
   // 고른 핀을 다시 누르면 빠진다
   useEffect(
@@ -125,6 +129,10 @@ export function CampExplorer() {
   );
   const overlapping = camps?.filter((camp) => overlapIds.includes(camp.id)) ?? [];
 
+  // 캠핑장을 고르면 목록 대신 그 정보를 보여 주고, 닫으면 목록으로 돌아온다
+  const listVisible = picked.length === 0 && overlapping.length === 0;
+  const rankVisible = ranking && chosenOrigins.length > 0 && listVisible;
+
   const nearby = useMemo(() => area && visible && findCampsNear(visible, area), [area, visible]);
 
   function showOnMap({ id, lat, lng }: { id: string; lat: number; lng: number }) {
@@ -137,6 +145,7 @@ export function CampExplorer() {
     map?.clearDraw();
     setDrawing(false);
     setArea(null);
+    setRanking(false);
     setNotice("");
     setOverlapIds([]);
     clearPicks();
@@ -172,6 +181,16 @@ export function CampExplorer() {
     );
   }
 
+  function closeOrigins() {
+    setChoosingOrigin(false);
+    if (chosenOrigins.length === 0) return;
+    // 지도에서 고른 곳은 그대로 두고 목록만 바꾼다
+    map?.clearDraw();
+    setDrawing(false);
+    setArea(null);
+    setRanking(true);
+  }
+
   function showCompare(open: boolean) {
     const { pathname, search } = window.location;
     window.history.replaceState(null, "", pathname + search + (open ? COMPARE_HASH : ""));
@@ -184,6 +203,8 @@ export function CampExplorer() {
     const compareIds = ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
     updateUrl(() => ({ compareIds }));
   }
+
+  const compare = { ids: compared.map((camp) => camp.id), onToggle: toggleCompare };
 
   function retry() {
     setFailed(false);
@@ -250,6 +271,19 @@ export function CampExplorer() {
             <button type="button" onClick={() => setChoosingOrigin(true)} className={MAP_BUTTON}>
               {chosenOrigins.length ? `출발지 ${chosenOrigins.length}곳` : "출발지"}
             </button>
+            {chosenOrigins.length > 0 && (
+              <button
+                type="button"
+                aria-pressed={rankVisible}
+                onClick={() => {
+                  clearArea();
+                  setRanking(!rankVisible);
+                }}
+                className={MAP_BUTTON}
+              >
+                {chosenOrigins.length > 1 ? "덜 먼 순" : "가까운 순"}
+              </button>
+            )}
             <button type="button" onClick={findNearMe} className={MAP_BUTTON}>
               내 주변
             </button>
@@ -267,11 +301,21 @@ export function CampExplorer() {
           </p>
         )}
 
-        {area && nearby && picked.length === 0 && overlapping.length === 0 && (
+        {rankVisible && visible && (
+          <RankList
+            camps={visible}
+            origins={chosenOrigins}
+            roads={roads}
+            compare={compare}
+            onSelect={showOnMap}
+            onClose={() => setRanking(false)}
+          />
+        )}
+        {area && nearby && listVisible && (
           <NearbyList title={area.title} camps={nearby} onSelect={showOnMap} onClose={clearArea} />
         )}
         <CampSheet
-          compare={{ ids: compared.map((camp) => camp.id), onToggle: toggleCompare }}
+          compare={compare}
           picked={picked}
           overlapping={overlapping}
           onPick={(id) => {
@@ -298,7 +342,7 @@ export function CampExplorer() {
           onRemove={(code) =>
             updateUrl(({ from }) => ({ from: from.filter((origin) => origin.code !== code) }))
           }
-          onClose={() => setChoosingOrigin(false)}
+          onClose={closeOrigins}
         />
       )}
       {comparing && compared.length > 1 && (

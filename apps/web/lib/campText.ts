@@ -17,5 +17,11 @@ export function campFacts({ hasPower, petAllowed, petSmallOnly, winterOpen }: Ca
   ];
 }
 
+export type Located = CampSummary & { lat: number; lng: number };
+
+/** 지도에 찍을 좌표가 있는지 */
+export const isLocated = (camp: CampSummary): camp is Located =>
+  camp.lat !== null && camp.lng !== null;
+
 export const campRegion = ({ sido, sigungu }: CampSummary) =>
   [sido, sigungu].filter(Boolean).join(" ");

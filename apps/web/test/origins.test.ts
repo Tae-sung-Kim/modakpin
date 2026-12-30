@@ -1,6 +1,6 @@
 import { Origin } from "@modakpin/types";
 import { expect, test } from "vitest";
-import { chooseOrigins } from "../lib/origins.ts";
+import { chooseOrigins, timeText } from "../lib/origins.ts";
 import json from "../public/origins.json" with { type: "json" };
 
 const origins = Origin.array().parse(json);
@@ -37,4 +37,8 @@ test("이름이 없으면 번호를 붙이고, 모르는 코드는 버린다", (
     ["세종특별자치시", "출발지 2"],
   ]);
   expect(chosen[0]?.icon).not.toBe(chosen[1]?.icon);
+});
+
+test("분을 시간으로 읽기 쉽게 쓴다", () => {
+  expect([0, 50, 60, 125].map(timeText)).toEqual(["0분", "50분", "1시간", "2시간 5분"]);
 });

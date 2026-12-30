@@ -5,6 +5,7 @@ import {
   findCampsNear,
   loadCamps,
   nearestOrigin,
+  rankCamps,
   searchCamps,
   searchOrigins,
 } from "../src/index";
@@ -133,5 +134,29 @@ describe("출발지", () => {
   test("가장 가까운 곳을 찾는다", () => {
     expect(nearestOrigin(origins, { lat: 37.5, lng: 127 })?.code).toBe("41610");
     expect(nearestOrigin([], { lat: 37.5, lng: 127 })).toBeUndefined();
+  });
+});
+
+describe("rankCamps", () => {
+  const ids = (camps: CampSummary[], roads: Parameters<typeof rankCamps>[1]) =>
+    rankCamps(camps, roads).map(({ camp }) => camp.id);
+  const camps = ["a", "b", "c", "d"].map((id) => camp(id));
+
+  test("출발지가 한 곳이면 시간이 짧은 순이고, 모르는 곳은 맨 뒤다", () => {
+    expect(ids(camps, [{ a: null, b: [10, 30], c: [40, 20] }])).toEqual(["c", "b", "a", "d"]);
+  });
+
+  test("여러 곳이면 제일 오래 걸리는 시간, 같으면 합으로 정한다", () => {
+    const first = { a: [1, 10], b: [1, 60], c: [1, 60], d: [1, 5] } as const;
+    const second = { a: [1, 90], b: [1, 50], c: [1, 40], d: null } as const;
+    // d는 한 명에게 가장 가깝지만 다른 한 명의 거리를 모른다
+    const roads = [first, second].map((byCamp) => structuredClone(byCamp)) as never;
+    expect(ids(camps, roads)).toEqual(["c", "b", "a", "d"]);
+  });
+
+  test("휴장은 빼고, 출발지 순서대로 거리를 붙인다", () => {
+    const open = camp("a");
+    const ranked = rankCamps([open, camp("b", { suspended: true })], [{ a: [3, 5] }, {}]);
+    expect(ranked).toEqual([{ camp: open, roads: [[3, 5], null] }]);
   });
 });

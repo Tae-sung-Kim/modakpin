@@ -162,6 +162,15 @@ export function OriginDialog(props: Props) {
       <p role="status" className="mt-2 text-sm empty:hidden">
         {notice}
       </p>
+      {chosen.length > 0 && (
+        <button
+          type="button"
+          onClick={() => ref.current?.close()}
+          className="mt-4 min-h-11 w-full rounded-md bg-ember font-bold text-white"
+        >
+          캠핑장 보기
+        </button>
+      )}
     </dialog>
   );
 }

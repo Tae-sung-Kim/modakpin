@@ -1,4 +1,6 @@
-import type { Origin } from "@modakpin/types";
+import { distanceKm, type Road } from "@modakpin/camp-data";
+import type { CampSummary, Origin } from "@modakpin/types";
+import { isLocated } from "./campText.ts";
 
 export const MAX_ORIGINS = 4;
 export const MAX_ORIGIN_NAME = 10;
@@ -29,4 +31,20 @@ export function chooseOrigins(from: From[], origins: Origin[]): ChosenOrigin[] {
       label: name.trim() || `출발지 ${index + 1}`,
       icon: houseIcon(COLORS[index]),
     }));
+}
+
+/** 65 → "1시간 5분" */
+export const timeText = (minutes: number) =>
+  [
+    minutes >= 60 && `${Math.floor(minutes / 60)}시간`,
+    (minutes % 60 || minutes === 0) && `${minutes % 60}분`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+/** "62km · 1시간 5분". 도로 거리를 모르면 직선거리임을 밝혀 쓴다. */
+export function roadText(road: Road, origin: Origin, camp: CampSummary) {
+  if (road) return `${road[0]}km · ${timeText(road[1])}`;
+  if (!isLocated(camp)) return "캠핑장 확인 필요";
+  return `도로 거리를 알 수 없음 (직선 ${Math.round(distanceKm(origin, camp))}km)`;
 }

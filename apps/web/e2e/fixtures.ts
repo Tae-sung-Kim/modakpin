@@ -11,6 +11,7 @@ export const test = base.extend({
       (route) => route.abort(),
     );
     await page.route("**/camps.json", (route) => route.fulfill({ json: sample.camps }));
+    await page.route("**/road/*.json", (route) => route.fulfill({ json: {} }));
     await use(page);
   },
 });

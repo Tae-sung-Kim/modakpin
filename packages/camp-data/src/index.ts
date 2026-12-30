@@ -1,4 +1,4 @@
-import type { CampFilter, CampSummary, Origin } from "@modakpin/types";
+import type { CampFilter, CampSummary, Origin, Roads } from "@modakpin/types";
 
 async function loadJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -11,6 +11,10 @@ export const loadCamps = (baseUrl: string) => loadJson<CampSummary[]>(`${baseUrl
 
 /** 출발지로 고를 수 있는 시·군·구 목록을 받는다. */
 export const loadOrigins = (baseUrl: string) => loadJson<Origin[]>(`${baseUrl}/origins.json`);
+
+/** 출발지 하나에서 전 캠핑장까지의 도로 거리와 시간을 받는다. */
+export const loadRoads = (baseUrl: string, code: string) =>
+  loadJson<Roads>(`${baseUrl}/road/${code}.json`);
 
 /** 켜진 조건을 모두 만족하는 캠핑장. 정보 없음(null)은 빠진다. types는 하나만 맞아도 된다. */
 export function filterCamps(camps: CampSummary[], { power, pet, winter, types }: CampFilter) {
@@ -96,3 +100,32 @@ export const nearestOrigin = (origins: Origin[], point: Point) =>
       best && distanceKm(best, point) <= distanceKm(origin, point) ? best : origin,
     undefined,
   );
+
+/** [km, 분]. 도로 거리를 알 수 없으면 null */
+export type Road = Roads[string];
+/** roads는 출발지 순서와 같다. */
+export type RankedCamp = { camp: CampSummary; roads: Road[] };
+
+/**
+ * 제일 오래 걸리는 사람의 시간이 짧은 순, 같으면 시간 합이 짧은 순. 휴장은 뺀다.
+ * 한 명이라도 거리를 모르면 맨 뒤에 둔다.
+ */
+export function rankCamps(camps: CampSummary[], roadsByOrigin: Roads[]): RankedCamp[] {
+  return camps
+    .filter((camp) => !camp.suspended)
+    .map((camp) => {
+      const roads = roadsByOrigin.map((byCamp) => byCamp[camp.id] ?? null);
+      const minutes = roads.map((road) => road?.[1] ?? Number.POSITIVE_INFINITY);
+      const total = minutes.reduce((sum, value) => sum + value, 0);
+      return { camp, roads, longest: Math.max(...minutes), total };
+    })
+    .sort((a, b) =>
+      // 무한대끼리 빼면 NaN이라 먼저 같은지 본다
+      a.longest === b.longest
+        ? a.total === b.total
+          ? 0
+          : a.total - b.total
+        : a.longest - b.longest,
+    )
+    .map(({ camp, roads }) => ({ camp, roads }));
+}

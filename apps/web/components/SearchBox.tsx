@@ -2,12 +2,9 @@ import { searchCamps } from "@modakpin/camp-data";
 import type { CampSummary } from "@modakpin/types";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { campRegion } from "@/lib/campText";
+import { campRegion, isLocated, type Located } from "@/lib/campText";
 
 const ITEM = "flex min-h-11 w-full flex-col justify-center px-4 py-2 text-left hover:bg-mist";
-
-type Located = CampSummary & { lat: number; lng: number };
-const isLocated = (camp: CampSummary): camp is Located => camp.lat !== null && camp.lng !== null;
 
 type Props = { camps: CampSummary[]; onSelect: (camp: Located) => void };
 
