@@ -432,13 +432,13 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 구글 서치콘솔: `taesunglab.com` 도메인 속성이 이미 있음 → Sitemaps에 `https://camp.taesunglab.com/sitemap.xml` 제출만
   - 네이버 서치어드바이저: `https://camp.taesunglab.com` 별도 등록 → HTML 파일 방식(파일을 `apps/web/public/`에 넣고 재배포) 또는 메타태그(`NEXT_PUBLIC_NAVER_SITE_VERIFICATION`) → sitemap 제출
   - 완료 조건: 두 곳 sitemap 상태 "성공"
-- [ ] **T5-7 광고/제휴 슬롯**
+- [x] **T5-7 광고/제휴 슬롯**
   - 작업: `AdSlot` 컴포넌트(애드핏), 상세 하단 "추천 캠핑용품" 제휴 링크 영역, 제휴 고지 문구
   - 완료 조건: 환경변수 없을 때 슬롯 미렌더(빌드 에러 없음)
-- [ ] **T5-8 개인정보처리방침 + 이용 안내 페이지**
+- [x] **T5-8 개인정보처리방침 + 이용 안내 페이지**
   - 작업: `/privacy` 정적 페이지 — 위치 정보(내 위치 버튼, 브라우저에서만 사용하고 서버에 저장하지 않음), 광고(애드핏 쿠키), 제휴 링크, 문의처 `contact@taesunglab.com`. 푸터에 링크. **앱 스토어 심사에서 이 URL을 요구함**
   - 완료 조건: `out/privacy/index.html` 존재, 모든 페이지 푸터에 링크
-- [ ] **T5-9 방문 통계**
+- [x] **T5-9 방문 통계**
   - 작업: Cloudflare Web Analytics(쿠키 없음, 무료) 스크립트를 토큰 환경변수(`NEXT_PUBLIC_CF_ANALYTICS_TOKEN`)로 삽입. 값 없으면 미출력. 개인정보처리방침에 한 줄 추가
   - 완료 조건: 환경변수 있을 때만 스크립트가 HTML에 포함
 - [~] **T5-10 애드핏 매체 등록 (사람 작업)**

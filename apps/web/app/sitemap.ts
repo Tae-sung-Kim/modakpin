@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     absoluteUrl("/"),
     absoluteUrl("/region"),
+    absoluteUrl("/privacy"),
     ...groupBySido(allCamps).map(([sido]) => absoluteUrl(regionPath(sido))),
     ...allCamps.map(campUrl),
   ].map((url) => ({ url }));

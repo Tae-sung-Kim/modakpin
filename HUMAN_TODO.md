@@ -19,3 +19,23 @@
 8. [ ] GitHub → Actions → "Daily sync and deploy" → Run workflow(`main`)로 직접 실행한다. 이때 운영 DB가 채워지고 배포된다.
 9. [ ] `https://camp.taesunglab.com`에서 지도와 상세 페이지, `/camps.json`을 확인한다. `camp` DNS 레코드는 미리 만들지 않는다(자동 생성).
 10. [ ] 끝나면 PLAN.md의 T5-5를 `[x]`로 바꾼다.
+
+## T5-6 검색 등록 (배포 뒤)
+
+1. [ ] 구글 서치콘솔 → Sitemaps에 `https://camp.taesunglab.com/sitemap.xml` 제출
+2. [ ] 네이버 서치어드바이저에 `https://camp.taesunglab.com` 등록 → 메타태그 방식의 값을 GitHub Variables `NEXT_PUBLIC_NAVER_SITE_VERIFICATION`에 넣고 다시 배포 → sitemap 제출
+
+## T5-9 방문 통계 켜기 (선택, 배포 뒤)
+
+1. [ ] Cloudflare Web Analytics에서 사이트를 추가하고 토큰을 GitHub Variables `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`에 넣은 뒤 다시 배포
+
+## T5-10 광고 (배포 뒤)
+
+1. [ ] 카카오 애드핏에 매체 등록: `모닥핀`, `https://camp.taesunglab.com` (등록 후 URL 수정 불가)
+2. [ ] 승인되면 320x100 광고 단위를 만들어 ID를 GitHub Variables `NEXT_PUBLIC_ADFIT_UNIT_CAMP`에 넣고 다시 배포
+3. [ ] 쿠팡파트너스 링크가 생기면 `apps/web/lib/gear.ts`에 넣는다. 링크가 없으면 추천 캠핑용품 영역은 보이지 않는다
+
+## 공개 전에 확인
+
+- [ ] `/privacy` 문구를 직접 읽고 맞는지 확인한다. 법률 검토를 받은 글이 아니다.
+- [ ] 키프리스에서 "모닥핀", "MODAKPIN" 상표를 검색한다.

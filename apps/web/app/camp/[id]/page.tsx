@@ -2,10 +2,13 @@ import type { CampDetail } from "@modakpin/types";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AdSlot } from "@/components/AdSlot";
+import { GearLinks } from "@/components/GearLinks";
 import { MiniMap } from "@/components/MiniMap";
 import { SiteHeader } from "@/components/SiteHeader";
 import { campDescription, campJsonLd, campUrl } from "@/lib/campSeo";
 import { campFacts, campRegion } from "@/lib/campText";
+import { GEAR_LINKS } from "@/lib/gear";
 import { regionPath } from "@/lib/regions";
 import { SITE_NAME } from "@/lib/site";
 import { allCamps, getCamp } from "@/lib/snapshot";
@@ -141,6 +144,9 @@ export default async function CampPage({ params }: PageProps<"/camp/[id]">) {
             <Contact {...camp} />
           </dl>
         </section>
+
+        <GearLinks links={GEAR_LINKS} />
+        <AdSlot unit={process.env.NEXT_PUBLIC_ADFIT_UNIT_CAMP} width={320} height={100} />
 
         {camp.sido && (
           <p className="mt-8">
