@@ -1,0 +1,17 @@
+{
+  "name": "@modakpin/sync-gocamping",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@modakpin/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@modakpin/config": "workspace:*",
+    "@types/node": "^24.0.0"
+  }
+}

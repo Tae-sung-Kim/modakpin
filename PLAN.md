@@ -211,7 +211,7 @@ modakpin/
 | 필드 | 실제 값 |
 |---|---|
 | `contentId`, `facltNm` | 번호(문자열), 이름 |
-| `mapX`(경도), `mapY`(위도) | 숫자 문자열. 비었거나 국내 범위를 벗어난 곳 8건 |
+| `mapX`(경도), `mapY`(위도) | 숫자 문자열. 빈 값 8건(국내 범위를 벗어난 값은 없음) |
 | `doNm` | **옛 이름과 새 이름이 섞여 있다**: 강원도 308 / 강원특별자치도 232, 전라북도 66 / 전북특별자치도 54. `전남광주통합특별시` 265 |
 | `sigunguNm`, `addr1` | 빈 값 36건, 5건 |
 | `induty` | 쉼표 구분. 유형은 일반야영장, 자동차야영장, 글램핑, 카라반, 캠프닉. **약 20건에는 에어컨·침대·TV 같은 비품 이름이 섞여 있다** |
@@ -340,8 +340,8 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T1-3 packages/db 스키마 + 마이그레이션 + 클라이언트**
   - 작업: 4.2장 스키마, drizzle.config, 첫 마이그레이션, `client.ts`(`@neondatabase/serverless` HTTP 드라이버 + drizzle, `DATABASE_URL`을 인자로 받음 — `process.env` 직접 접근 금지). 마이그레이션은 `DATABASE_URL_UNPOOLED`로 실행하고, 로컬은 개발용 Neon 브랜치에만 적용한다(3장). Neon 무료는 5분 유휴 후 일시정지(첫 요청 지연), 프로젝트당 1GB·100 CU-hours·전송 5GB — `raw` jsonb 보관은 약 3,100행이라 문제없다
   - 완료 조건: `pnpm --filter @modakpin/db db:migrate` 성공, `camps` 테이블과 텍스트 기본 키(`id`) 확인
-- [ ] **T1-4 transform (순수 함수)**
-  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0) 제외, `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생. 4.1장 실제 값에 맞춘다: 원본이 빈 값이면 파생 필드는 `null`(정보 없음), `가능(소형견)`은 반려동물 가능, `types`에는 유형 5종만 남김, `sido`는 새 이름으로 통일(강원도 → 강원특별자치도, 전라북도 → 전북특별자치도), `suspended`는 `manageSttus`가 `휴장`인지
+- [x] **T1-4 transform (순수 함수)**
+  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0) 제외, `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생. 4.1장 실제 값에 맞춘다: 원본이 빈 값이면 파생 필드는 `null`(정보 없음), `가능(소형견)`은 반려동물 가능, `types`에는 유형 5종만 남김, `sido`는 새 이름으로 통일(강원도 → 강원특별자치도, 전라북도 → 전북특별자치도), `suspended`는 `manageSttus`가 `휴장`인지. `homepage`는 http(s) 링크로 쓸 수 있는 주소만 남긴다(원본에 "네이버카페" 같은 글자나 `https:\\/\\/` 형태가 섞여 있음)
   - 완료 조건: fixture 기반 Vitest 통과 (파생 필드 케이스 각 1개 이상)
 - [ ] **T1-5 fetch + upsert + 실행 진입점**
   - 작업: 전 페이지 순회(페이지당 1000건, 실패 시 3회 재시도 + 지수 백오프, 그래도 실패하면 job 실패), `id` 기준 upsert(배치 500), **API 응답에 없는 캠핑장은 삭제**(폐업·정보 삭제 반영). 결과 로그(총건수/신규/갱신/삭제/스킵)
@@ -585,9 +585,9 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 
 > **루프 시작 전 최소 필수**: 고캠핑 활용신청(키), Neon 프로젝트(연결 문자열), GitHub 저장소. 나머지는 해당 Phase 전까지.
 
-- [ ] 공공데이터포털에서 "한국관광공사_고캠핑 정보" 활용신청 → `GOCAMPING_SERVICE_KEY`
-- [ ] 고캠핑 데이터 이용허락 범위(공공누리 유형, 상업적 이용 가능 여부) 확인
-- [ ] Neon 가입 → 프로젝트 생성(리전: 가까운 아시아 리전) → **개발용 브랜치 `dev` 생성** → `dev`의 연결 문자열 2종(pooled, direct)을 루트 `.env.local`에 입력. 운영(기본) 브랜치 문자열은 이 PC에 두지 않고 T5-5에서 GitHub Secrets에만 넣는다
+- [x] 공공데이터포털에서 "한국관광공사_고캠핑 정보" 활용신청 → `GOCAMPING_SERVICE_KEY`
+- [x] 고캠핑 데이터 이용허락 범위 확인: **제한 없음** (공공데이터포털 표기, 광고 게재 가능) — 2026-12-30
+- [x] Neon 가입 → 프로젝트 생성(리전: 가까운 아시아 리전) → **개발용 브랜치 `dev` 생성** → `dev`의 연결 문자열 2종(pooled, direct)을 루트 `.env.local`에 입력. 운영(기본) 브랜치 문자열은 이 PC에 두지 않고 T5-5에서 GitHub Secrets에만 넣는다
 - [ ] VWorld 오픈API 키 발급 — 서비스 URL `https://camp.taesunglab.com` 등록 (개발용 `localhost`도 가능하면 추가)
 - [ ] Cloudflare API 토큰 발급 — 대시보드 → 내 프로필 → API 토큰 → "Edit Cloudflare Workers" 템플릿. 계정 ID도 복사
 - [ ] GitHub 저장소 생성 + Secrets 등록 (3장 "GitHub Secrets" 항목 전부). Actions 무료 시간: 공개 저장소는 무제한, 비공개는 월 한도 있음 → 매일 빌드 시간이 길어지면 확인
