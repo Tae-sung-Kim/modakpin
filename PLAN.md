@@ -405,7 +405,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 
 ### Phase 5 — SEO, 배포 & 수익화
 
-- [ ] **T5-1 상세 페이지 정적 생성**
+- [x] **T5-1 상세 페이지 정적 생성**
   - 작업: `/camp/[id]` — `generateStaticParams`로 스냅샷(`data/camps.json`)의 전 캠핑장 생성, `dynamicParams = false`, 메타데이터(title/description/OG, 0.1 표기 규칙), JSON-LD(`Campground`), 데이터 출처 표기, 휴장이면 "휴장" 표시, 정보가 없으면 10장 문구, 정적 미니맵(지연 로드). 좌표가 `null`이면 미니맵과 JSON-LD `geo` 대신 주소와 네이버·카카오 지도 검색 링크를 보여 준다
   - 완료 조건: 빌드 결과 `out/camp/<id>/index.html`에 title·JSON-LD 포함
 - [ ] **T5-2 지역 페이지 + sitemap + robots**
