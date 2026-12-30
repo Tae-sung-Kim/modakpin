@@ -10,6 +10,7 @@ import { filterToQuery, parseFilter } from "@/lib/filter";
 import { CampSheet } from "./CampSheet";
 import { FilterBar } from "./FilterBar";
 import { NearbyList } from "./NearbyList";
+import { SearchBox } from "./SearchBox";
 
 const MY_LOCATION_RADIUS_KM = 30;
 
@@ -68,6 +69,11 @@ export function CampExplorer() {
 
   const nearby = useMemo(() => area && visible && findCampsNear(visible, area), [area, visible]);
 
+  function showOnMap({ id, lat, lng }: { id: string; lat: number; lng: number }) {
+    setSelectedIds([id]);
+    map?.flyTo({ lat, lng });
+  }
+
   function clearArea() {
     map?.clearDraw();
     setDrawing(false);
@@ -117,6 +123,7 @@ export function CampExplorer() {
 
   return (
     <>
+      <SearchBox camps={camps ?? []} onSelect={showOnMap} />
       <FilterBar filter={filter} onChange={changeFilter} />
       <section aria-label="캠핑장 지도" className="relative min-h-96 flex-1">
         <div ref={target} className="absolute inset-0 bg-mist" />
@@ -180,15 +187,7 @@ export function CampExplorer() {
         )}
 
         {area && nearby && selected.length === 0 && (
-          <NearbyList
-            title={area.title}
-            camps={nearby}
-            onSelect={(camp) => {
-              setSelectedIds([camp.id]);
-              map?.flyTo(camp);
-            }}
-            onClose={clearArea}
-          />
+          <NearbyList title={area.title} camps={nearby} onSelect={showOnMap} onClose={clearArea} />
         )}
         <CampSheet
           camps={selected}

@@ -396,7 +396,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T4-4 반경 검색 UI**
   - 작업: "내 위치"(Geolocation), "반경 그리기" → `findCampsNear` → 거리순 리스트
   - 완료 조건: Playwright(geolocation 목킹) 통과
-- [ ] **T4-5 이름·지역 검색**
+- [x] **T4-5 이름·지역 검색**
   - 작업: 이미 받은 목록에서 `searchCamps`로 캠핑장 이름·지역을 찾고, 선택하면 지도 이동(좌표가 `null`이면 상세 페이지로 이동). 추가 파일이나 요청 없음
   - 완료 조건: Playwright — 이름 일부 입력 시 결과 표시, 선택하면 해당 위치로 지도 이동
 - [ ] **T4-6 모바일 우선 레이아웃**
