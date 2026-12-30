@@ -9,6 +9,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@modakpin/types": "workspace:*",
     "ol": "^10.11.0"
   },
   "devDependencies": {

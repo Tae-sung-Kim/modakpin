@@ -367,7 +367,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T3-1 createMap + basemap**
   - 작업: `createMap(target, { center, zoom, vworldKey })`(환경 변수는 web·app이 읽어 넘긴다), VWorld WMTS(키 없으면 OSM 폴백), 초기 중심 = 대한민국 전체
   - 완료 조건: 단위 테스트(키 유무에 따른 소스 선택) 통과
-- [ ] **T3-2 campLayer (클러스터)**
+- [x] **T3-2 campLayer (클러스터)**
   - 작업: `setCamps(CampSummary[])`, Cluster 소스(distance 40px), 클러스터 원+숫자 스타일, 단일 마커(전기 가능 여부로 색 구분). 좌표가 `null`인 캠핑장은 건너뛴다
   - 완료 조건: 단위 테스트 — 피처 개수, 좌표 변환(EPSG:4326 → 3857)
 - [ ] **T3-3 이벤트 API**

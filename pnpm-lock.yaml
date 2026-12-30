@@ -250,6 +250,9 @@ importers:
 
   packages/map-core:
     dependencies:
+      '@modakpin/types':
+        specifier: workspace:*
+        version: link:../types
       ol:
         specifier: ^10.11.0
         version: 10.11.0
