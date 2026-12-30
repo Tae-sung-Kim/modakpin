@@ -1,0 +1,22 @@
+CREATE TABLE "camps" (
+	"id" text PRIMARY KEY NOT NULL,
+	"name" text NOT NULL,
+	"sido" text,
+	"sigungu" text,
+	"addr" text,
+	"lat" double precision NOT NULL,
+	"lng" double precision NOT NULL,
+	"types" text[] NOT NULL,
+	"facilities" text[] NOT NULL,
+	"has_power" boolean,
+	"pet_allowed" boolean,
+	"winter_open" boolean,
+	"suspended" boolean NOT NULL,
+	"thumbnail" text,
+	"tel" text,
+	"homepage" text,
+	"intro" text,
+	"raw" jsonb NOT NULL,
+	"source_modified_at" timestamp with time zone,
+	"synced_at" timestamp with time zone DEFAULT now() NOT NULL
+);

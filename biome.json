@@ -12,7 +12,8 @@
       "!**/.next",
       "!**/.wrangler",
       "!**/out",
-      "!**/test/fixtures"
+      "!**/test/fixtures",
+      "!**/migrations/meta"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100, "lineEnding": "lf" },

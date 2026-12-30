@@ -337,7 +337,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T1-2 packages/types**
   - 작업: 4.3장 타입을 zod 스키마로 정의하고 export
   - 완료 조건: `pnpm --filter @modakpin/types test` 통과
-- [ ] **T1-3 packages/db 스키마 + 마이그레이션 + 클라이언트**
+- [x] **T1-3 packages/db 스키마 + 마이그레이션 + 클라이언트**
   - 작업: 4.2장 스키마, drizzle.config, 첫 마이그레이션, `client.ts`(`@neondatabase/serverless` HTTP 드라이버 + drizzle, `DATABASE_URL`을 인자로 받음 — `process.env` 직접 접근 금지). 마이그레이션은 `DATABASE_URL_UNPOOLED`로 실행하고, 로컬은 개발용 Neon 브랜치에만 적용한다(3장). Neon 무료는 5분 유휴 후 일시정지(첫 요청 지연), 프로젝트당 1GB·100 CU-hours·전송 5GB — `raw` jsonb 보관은 약 3,100행이라 문제없다
   - 완료 조건: `pnpm --filter @modakpin/db db:migrate` 성공, `camps` 테이블과 텍스트 기본 키(`id`) 확인
 - [ ] **T1-4 transform (순수 함수)**
