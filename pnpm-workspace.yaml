@@ -5,6 +5,7 @@ packages:
 
 # Add any new dependency that needs an install script here.
 allowBuilds:
+  "@project-osrm/osrm": true
   esbuild: true
   sharp: true
   workerd: true

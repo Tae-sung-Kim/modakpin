@@ -52,3 +52,10 @@ export const Origin = z.object({
   lng: z.number().min(124).max(132),
 });
 export type Origin = z.infer<typeof Origin>;
+
+/** 출발지 하나에서 캠핑장까지. 캠핑장 id → [km, 분]. 차로만 갈 수 없거나 알 수 없으면 null. */
+export const Roads = z.record(
+  z.string(),
+  z.tuple([z.number().int().min(0), z.number().int().min(0)]).nullable(),
+);
+export type Roads = z.infer<typeof Roads>;

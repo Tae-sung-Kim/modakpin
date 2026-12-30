@@ -1,0 +1,20 @@
+{
+  "name": "@modakpin/road-distance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "graph": "node src/graph.ts",
+    "start": "node src/index.ts",
+    "typecheck": "tsc",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@modakpin/types": "workspace:*",
+    "@project-osrm/osrm": "26.10.0"
+  },
+  "devDependencies": {
+    "@modakpin/config": "workspace:*",
+    "@types/node": "^24.0.0"
+  }
+}

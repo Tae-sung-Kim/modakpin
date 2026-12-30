@@ -9,6 +9,8 @@ dist
 .dev.vars
 apps/web/data/camps.json
 apps/web/public/camps.json
+apps/web/public/road/
+jobs/road-distance/graph/
 next-env.d.ts
 *.tsbuildinfo
 .token-optimizer/
