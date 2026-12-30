@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MiniMap } from "@/components/MiniMap";
+import { SiteHeader } from "@/components/SiteHeader";
 import { campDescription, campJsonLd, campUrl } from "@/lib/campSeo";
 import { campFacts, campRegion } from "@/lib/campText";
+import { regionPath } from "@/lib/regions";
 import { SITE_NAME } from "@/lib/site";
 import { allCamps, getCamp } from "@/lib/snapshot";
 
@@ -73,11 +75,7 @@ export default async function CampPage({ params }: PageProps<"/camp/[id]">) {
 
   return (
     <>
-      <header className="bg-night px-4 text-white">
-        <Link href="/" className="inline-flex min-h-12 items-center text-xl font-extrabold">
-          모닥핀
-        </Link>
-      </header>
+      <SiteHeader />
       <article className="mx-auto w-full max-w-3xl px-4 py-6">
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: campJsonLd가 <를 이스케이프한다 */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: campJsonLd(camp) }} />
@@ -143,6 +141,14 @@ export default async function CampPage({ params }: PageProps<"/camp/[id]">) {
             <Contact {...camp} />
           </dl>
         </section>
+
+        {camp.sido && (
+          <p className="mt-8">
+            <Link href={regionPath(camp.sido)} prefetch={false} className={LINK}>
+              {camp.sido} 캠핑장 더 보기
+            </Link>
+          </p>
+        )}
       </article>
     </>
   );

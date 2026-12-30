@@ -2,8 +2,7 @@
   "$schema": "../../node_modules/turbo/schema.json",
   "extends": ["//"],
   "tasks": {
-    "build": {
-      "inputs": ["$TURBO_DEFAULT$", "data/camps.json", ".env.local"]
-    }
+    // 결과 파일이 4만 개가 넘어 캐시에 넣는 시간이 빌드보다 길다
+    "build": { "cache": false }
   }
 }
