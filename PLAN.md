@@ -307,7 +307,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 > **시작 전 필수**: 11장에서 `GOCAMPING_SERVICE_KEY` 발급, Neon 프로젝트, GitHub 저장소 3가지가 끝나 있어야 Phase 0~1을 막힘 없이 돈다.
 > **DB 테스트 규칙**: DB가 필요한 테스트는 `test/db/`에 둔다. 일반 `pnpm test`는 `DATABASE_URL`이 없으면 이 폴더를 skip한다(CI는 DB 없이 녹색). Vitest는 `.env.local`을 자동으로 읽지 않으므로(`VITE_` 접두사만), 각 패키지에 `test:db` 스크립트(`node --env-file=../../.env.local ... vitest run test/db`)를 두고 **`DATABASE_URL`이 없으면 실패**시킨다. DB 태스크(T1-5, T1-6)의 완료 조건은 `test:db` 통과 + skip 0건이다.
 > **필수 입력 규칙**: `.env.local`에 필요한 값(`GOCAMPING_SERVICE_KEY`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`)이 없는 상태에서 T1-1, T1-3, T1-5, T1-6을 만나면 지어내지 말고 `BLOCKED.md`에 "필요한 값"을 적고 종료한다.
-> **E2E 규칙**: Playwright는 외부 서버에 의존하지 않는다. `/camps.json`은 샘플 스냅샷으로 빌드된 파일을 그대로 쓰고, 배경지도 타일은 `page.route`로 막는다. `webServer`는 `apps/web/out/`을 정적 서버로 띄우고(`next build` 후), CI에는 `playwright install --with-deps chromium` 단계를 넣는다.
+> **E2E 규칙**: Playwright는 외부 서버에 의존하지 않는다. `/camps.json`은 `e2e/fixtures.ts`가 `page.route`로 샘플 스냅샷을 주고(로컬에 실제 데이터가 있어도 결과가 같게), 배경지도 타일은 막는다. `webServer`는 `apps/web/out/`을 정적 서버로 띄우고(`next build` 후), CI에는 `playwright install --with-deps chromium` 단계를 넣는다.
 > **브랜치 규칙**: 루프는 `develop`에서 일한다(origin 기본 브랜치는 `main`). push와 PR 병합은 사람이 한다. `gh`가 설치되지 않았으므로 CI 결과 확인도 사람이 한다.
 
 ### Phase 0 — 저장소 초기화
@@ -384,7 +384,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T4-0 Next.js 앱 골격**
   - 작업: `apps/web` 생성, `next.config.ts`에 `output: 'export'`, `images.unoptimized: true`, **`trailingSlash: true` 확정**(출력이 `out/<경로>/index.html`이 되어 T5-1·T5-8 완료 조건과 맞고, Cloudflare `html_handling` 기본값과도 맞는다. 절대 URL은 `NEXT_PUBLIC_SITE_URL` 뒤에 `/`를 붙이는 헬퍼 하나로 만들어 sitemap·canonical·OG·JSON-LD가 같이 쓴다. 안 그러면 모든 URL이 307을 한 번 거친다). `create-next-app` 기본값 중 `output: 'export'`와 충돌하는 것(Cache Components, 부분 프리페치 등 실험 옵션)과 ESLint는 끄고 Biome만 쓴다(현재 Next 문서로 확인). `apps/web/data/camps.sample.json` 배치(T1-6 샘플 복사)와 `prebuild`(`data/camps.json`이 없으면 샘플 복사, 이어서 `CampSummary[]`만 뽑아 `public/camps.json` 생성), `public/_headers`(5장) 추가. 0.1 브랜드 기준으로 기본 메타데이터·파비콘 자리·Tailwind 색 토큰(주황/남색) 설정, 푸터에 데이터 출처 표기. 서버 전용 기능 금지 규칙은 CLAUDE.md 규칙 9에 이미 있다(`sitemap.ts`·`robots.ts`는 예외, `export const dynamic = 'force-static'` 필요). 정적 내보내기에서 지도 컴포넌트의 `next/dynamic` `ssr: false`는 Client Component 안에서만 쓸 수 있고, `useSearchParams`(T4-2)는 `Suspense` 안에서만 쓴다. Windows에서 만든 `out/`은 쓰지 말고 배포용 빌드는 Linux CI에서만 한다.
   - 완료 조건: `pnpm --filter @modakpin/web build` 후 `apps/web/out/index.html`, `out/camps.json`, `out/_headers` 존재. `out/camps.json`에 상세 필드(`intro` 등)가 없음
-- [ ] **T4-1 메인 지도 페이지**
+- [x] **T4-1 메인 지도 페이지**
   - 작업: 지도 컴포넌트를 클라이언트 전용으로 로드, `loadCamps("")` → `setCamps`로 **전 캠핑장** 표시. 로딩 표시, 실패 시 안내와 "다시 시도" 버튼
   - 완료 조건: Playwright — 지도 캔버스 렌더, `/camps.json` 요청 1회 확인, 요청 실패 시 "다시 시도" 표시
 - [ ] **T4-2 필터칩 + URL 동기화**

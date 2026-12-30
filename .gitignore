@@ -12,3 +12,5 @@ apps/web/public/camps.json
 next-env.d.ts
 *.tsbuildinfo
 .token-optimizer/
+test-results
+playwright-report

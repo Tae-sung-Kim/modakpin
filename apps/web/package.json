@@ -9,16 +9,21 @@
     "prebuild": "node scripts/prepare-data.ts",
     "build": "next build",
     "typecheck": "next typegen && tsc",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "e2e": "playwright test"
   },
   "dependencies": {
+    "@modakpin/camp-data": "workspace:*",
+    "@modakpin/map-core": "workspace:*",
     "@modakpin/types": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "ol": "^10.11.0"
   },
   "devDependencies": {
     "@modakpin/config": "workspace:*",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.4",

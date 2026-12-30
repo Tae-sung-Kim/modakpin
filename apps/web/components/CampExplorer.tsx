@@ -1,0 +1,92 @@
+"use client";
+
+import "ol/ol.css";
+import { loadCamps } from "@modakpin/camp-data";
+import type { CampMap } from "@modakpin/map-core";
+import type { CampSummary } from "@modakpin/types";
+import { useEffect, useRef, useState } from "react";
+
+export function CampExplorer() {
+  const target = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<CampMap | null>(null);
+  const [camps, setCamps] = useState<CampSummary[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  // 지도 코드는 브라우저에서만, 따로 받아 온다. 다시 시도하면 지도와 목록을 모두 새로 받는다
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt가 바뀌면 다시 시도한다
+  useEffect(() => {
+    let cancelled = false;
+    let created: CampMap | undefined;
+    const fail = () => {
+      if (!cancelled) setFailed(true);
+    };
+
+    import("@modakpin/map-core").then(({ createMap }) => {
+      if (cancelled || !target.current) return;
+      created = createMap(target.current, { vworldKey: process.env.NEXT_PUBLIC_VWORLD_KEY });
+      setMap(created);
+    }, fail);
+    loadCamps("").then((loaded) => {
+      if (!cancelled) setCamps(loaded);
+    }, fail);
+
+    return () => {
+      cancelled = true;
+      created?.destroy();
+      setMap(null);
+    };
+  }, [attempt]);
+
+  useEffect(() => {
+    if (map && camps) map.setCamps(camps);
+  }, [map, camps]);
+
+  function retry() {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  }
+
+  return (
+    <section aria-label="캠핑장 지도" className="relative min-h-96 flex-1">
+      <div ref={target} className="absolute inset-0 bg-mist" />
+
+      {failed ? (
+        <div
+          role="alert"
+          className="absolute inset-x-4 top-1/3 mx-auto max-w-sm rounded-lg bg-white p-5 text-center shadow-lg"
+        >
+          <p className="font-bold">캠핑장 목록을 불러오지 못했어요</p>
+          <p className="mt-1">인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-4 min-h-11 rounded-md bg-ember px-5 font-bold text-white"
+          >
+            다시 시도
+          </button>
+        </div>
+      ) : (
+        !(map && camps) && (
+          <p
+            role="status"
+            className="absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-night px-4 py-2 text-white"
+          >
+            캠핑장을 불러오는 중이에요
+          </p>
+        )
+      )}
+
+      <ul className="absolute bottom-3 left-3 rounded-md bg-white/95 px-3 py-2 text-sm shadow">
+        <li className="flex items-center gap-2">
+          <span className="size-3 rounded-full bg-ember" />
+          전기 사용 가능
+        </li>
+        <li className="mt-1 flex items-center gap-2">
+          <span className="size-3 rounded-full bg-night" />
+          전기는 캠핑장 확인 필요
+        </li>
+      </ul>
+    </section>
+  );
+}
