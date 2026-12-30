@@ -1,6 +1,13 @@
 import type { CampSummary } from "@modakpin/types";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { filterCamps, findCampsNear, loadCamps, searchCamps } from "../src/index";
+import {
+  filterCamps,
+  findCampsNear,
+  loadCamps,
+  nearestOrigin,
+  searchCamps,
+  searchOrigins,
+} from "../src/index";
 
 const camp = (id: string, patch: Partial<CampSummary> = {}): CampSummary => ({
   id,
@@ -101,5 +108,30 @@ describe("loadCamps", () => {
   test("실패하면 에러를 던진다", async () => {
     vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
     await expect(loadCamps("")).rejects.toThrow("404");
+  });
+});
+
+describe("출발지", () => {
+  const origins = [
+    { code: "12210", name: "전남광주통합특별시 동구", lat: 35.1461, lng: 126.9231 },
+    { code: "41610", name: "경기도 광주시", lat: 37.4293, lng: 127.2551 },
+    { code: "48820", name: "경상남도 고성군", lat: 34.973, lng: 128.3223 },
+    { code: "51820", name: "강원특별자치도 고성군", lat: 38.3806, lng: 128.4678 },
+  ];
+  const codes = (text: string) => searchOrigins(origins, text).map(({ code }) => code);
+
+  test("시·군·구 이름이 맞는 곳이 먼저 나온다", () => {
+    expect(codes("광주")).toEqual(["41610", "12210"]);
+    expect(codes(" ")).toEqual([]);
+  });
+
+  test("줄임말 시도로 같은 이름을 가린다", () => {
+    expect(codes("고성")).toEqual(["48820", "51820"]);
+    expect(codes("경남 고성")).toEqual(["48820"]);
+  });
+
+  test("가장 가까운 곳을 찾는다", () => {
+    expect(nearestOrigin(origins, { lat: 37.5, lng: 127 })?.code).toBe("41610");
+    expect(nearestOrigin([], { lat: 37.5, lng: 127 })).toBeUndefined();
   });
 });

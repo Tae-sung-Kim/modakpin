@@ -7,6 +7,7 @@ import { createBasemapSource } from "./basemap";
 import { fitToCamps, flyTo } from "./camera";
 import { createCampLayer } from "./campLayer";
 import { createCircleDraw } from "./circleDraw";
+import { createOriginLayer } from "./originLayer";
 import { onSelectCamp } from "./select";
 
 type Options = {
@@ -38,10 +39,13 @@ export function createMap(
   const circleDraw = createCircleDraw(map);
   const { layer, setCamps, setPicked } = createCampLayer();
   map.addLayer(layer);
+  const { layer: originLayer, setOrigins } = createOriginLayer();
+  map.addLayer(originLayer);
 
   return {
     setCamps,
     setPicked,
+    setOrigins,
     ...circleDraw,
     onSelectCamp: (callback: (ids: string[]) => void) => onSelectCamp(map, layer, callback),
     flyTo: (to: Parameters<typeof flyTo>[1]) => flyTo(map, to),

@@ -1,11 +1,16 @@
-import type { CampFilter, CampSummary } from "@modakpin/types";
+import type { CampFilter, CampSummary, Origin } from "@modakpin/types";
 
-/** 전 캠핑장 목록을 받는다. web은 "", app은 사이트 주소를 넘긴다. */
-export async function loadCamps(baseUrl: string): Promise<CampSummary[]> {
-  const res = await fetch(`${baseUrl}/camps.json`);
-  if (!res.ok) throw new Error(`캠핑장 목록을 불러오지 못했습니다 (HTTP ${res.status}).`);
+async function loadJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}을 불러오지 못했습니다 (HTTP ${res.status}).`);
   return res.json();
 }
+
+/** 전 캠핑장 목록을 받는다. web은 "", app은 사이트 주소를 넘긴다. */
+export const loadCamps = (baseUrl: string) => loadJson<CampSummary[]>(`${baseUrl}/camps.json`);
+
+/** 출발지로 고를 수 있는 시·군·구 목록을 받는다. */
+export const loadOrigins = (baseUrl: string) => loadJson<Origin[]>(`${baseUrl}/origins.json`);
 
 /** 켜진 조건을 모두 만족하는 캠핑장. 정보 없음(null)은 빠진다. types는 하나만 맞아도 된다. */
 export function filterCamps(camps: CampSummary[], { power, pet, winter, types }: CampFilter) {
@@ -59,12 +64,35 @@ const SIDO_ALIASES: Record<string, string> = {
   경남: "경상남도",
 };
 
+const toWords = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean);
+
+const matches = (words: string[], target: string, sido: string | null | undefined) =>
+  words.every((word) => target.toLowerCase().includes(word) || SIDO_ALIASES[word] === sido);
+
 /** 이름·시도·시군구에 모든 단어가 들어 있는 캠핑장. 빈 검색어는 결과가 없다. */
 export function searchCamps(camps: CampSummary[], text: string) {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = toWords(text);
   if (words.length === 0) return [];
-  return camps.filter((camp) => {
-    const target = [camp.name, camp.sido, camp.sigungu].join(" ").toLowerCase();
-    return words.every((word) => target.includes(word) || SIDO_ALIASES[word] === camp.sido);
-  });
+  return camps.filter((camp) =>
+    matches(words, [camp.name, camp.sido, camp.sigungu].join(" "), camp.sido),
+  );
 }
+
+/** 모든 단어가 들어 있는 시·군·구. "광주"는 시도 이름보다 "광주시"가 먼저 나온다. */
+export function searchOrigins(origins: Origin[], text: string) {
+  const words = toWords(text);
+  const last = words.at(-1);
+  if (!last) return [];
+  const rank = ({ name }: Origin) => (name.split(" ").at(-1)?.startsWith(last) ? 0 : 1);
+  return origins
+    .filter(({ name }) => matches(words, name, name.split(" ")[0]))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+/** 직선으로 가장 가까운 시·군·구청 */
+export const nearestOrigin = (origins: Origin[], point: Point) =>
+  origins.reduce<Origin | undefined>(
+    (best, origin) =>
+      best && distanceKm(best, point) <= distanceKm(origin, point) ? best : origin,
+    undefined,
+  );

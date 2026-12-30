@@ -1,18 +1,20 @@
 "use client";
 
 import "ol/ol.css";
-import { filterCamps, findCampsNear, loadCamps } from "@modakpin/camp-data";
+import { filterCamps, findCampsNear, loadCamps, loadOrigins } from "@modakpin/camp-data";
 import type { CampMap, CircleArea } from "@modakpin/map-core";
-import type { CampFilter, CampSummary } from "@modakpin/types";
+import type { CampSummary, Origin } from "@modakpin/types";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addPick, compareLimit } from "@/lib/compare";
-import { parseCompare, parseFilter, parsePicks, toQuery } from "@/lib/filter";
+import { parseUrl, toQuery, type UrlState } from "@/lib/filter";
+import { chooseOrigins } from "@/lib/origins";
 import { CampSheet } from "./CampSheet";
 import { CompareBar } from "./CompareBar";
 import { CompareDialog } from "./CompareDialog";
 import { FilterBar } from "./FilterBar";
 import { NearbyList } from "./NearbyList";
+import { OriginDialog } from "./OriginDialog";
 import { SearchBox } from "./SearchBox";
 
 const MY_LOCATION_RADIUS_KM = 30;
@@ -27,18 +29,10 @@ const COMPARE_HASH = "#compare";
 
 type Area = CircleArea & { title: string };
 
-type UrlState = { filter: CampFilter; compareIds: string[]; pickIds: string[] };
-
 /** 지금 주소를 읽어 바뀐 것만 고쳐 쓴다. 지도 콜백에서도 옛 값을 쓰지 않는다. */
 function updateUrl(change: (now: UrlState) => Partial<UrlState>) {
-  const params = new URLSearchParams(window.location.search);
-  const now = {
-    filter: parseFilter(params),
-    compareIds: parseCompare(params),
-    pickIds: parsePicks(params),
-  };
-  const { filter, compareIds, pickIds } = { ...now, ...change(now) };
-  const query = toQuery(filter, compareIds, pickIds);
+  const now = parseUrl(new URLSearchParams(window.location.search));
+  const query = toQuery({ ...now, ...change(now) });
   window.history.replaceState(null, "", query || window.location.pathname);
 }
 
@@ -63,12 +57,17 @@ export function CampExplorer() {
     () => typeof window !== "undefined" && window.location.hash === COMPARE_HASH,
   );
 
-  // 조건, 비교 목록, 지도에서 고른 곳은 주소에만 둔다. 공유하거나, 상세 페이지에 갔다가 뒤로 와도 그대로다
+  const [origins, setOrigins] = useState<Origin[] | null>(null);
+  const [originsFailed, setOriginsFailed] = useState(false);
+  const [choosingOrigin, setChoosingOrigin] = useState(false);
+
+  // 조건, 비교 목록, 지도에서 고른 곳, 출발지는 주소에만 둔다. 공유하거나, 상세 페이지에 갔다가 뒤로 와도 그대로다
   const searchParams = useSearchParams();
-  const filter = useMemo(() => parseFilter(searchParams), [searchParams]);
-  const compareIds = useMemo(() => parseCompare(searchParams), [searchParams]);
+  const { filter, compareIds, pickIds, from } = useMemo(
+    () => parseUrl(searchParams),
+    [searchParams],
+  );
   const compared = compareIds.flatMap((id) => camps?.find((camp) => camp.id === id) ?? []);
-  const pickIds = useMemo(() => parsePicks(searchParams), [searchParams]);
   const picked = pickIds.flatMap((id) => camps?.find((camp) => camp.id === id) ?? []);
   const visible = useMemo(() => camps && filterCamps(camps, filter), [camps, filter]);
 
@@ -103,6 +102,14 @@ export function CampExplorer() {
 
   useEffect(() => map?.setPicked(pickIds), [map, pickIds]);
 
+  // 출발지를 쓸 때만 목록을 받는다
+  const needsOrigins = (choosingOrigin || from.length > 0) && !origins && !originsFailed;
+  useEffect(() => {
+    if (needsOrigins) loadOrigins("").then(setOrigins, () => setOriginsFailed(true));
+  }, [needsOrigins]);
+  const chosenOrigins = useMemo(() => chooseOrigins(from, origins ?? []), [from, origins]);
+  useEffect(() => map?.setOrigins(chosenOrigins), [map, chosenOrigins]);
+
   // 고른 핀을 다시 누르면 빠진다
   useEffect(
     () =>
@@ -110,8 +117,8 @@ export function CampExplorer() {
         const [id, ...others] = ids;
         setOverlapIds(others.length ? ids : []);
         if (!id || others.length) return;
-        const picks = parsePicks(new URLSearchParams(window.location.search));
-        if (picks.includes(id)) unpick(id);
+        const { pickIds } = parseUrl(new URLSearchParams(window.location.search));
+        if (pickIds.includes(id)) unpick(id);
         else pick(id);
       }),
     [map],
@@ -218,7 +225,10 @@ export function CampExplorer() {
           </p>
         )}
 
-        <ul className="absolute bottom-3 left-3 rounded-md bg-white/95 px-3 py-2 text-sm shadow">
+        <ul
+          aria-label="지도 범례"
+          className="absolute bottom-3 left-3 rounded-md bg-white/95 px-3 py-2 text-sm shadow"
+        >
           <li className="flex items-center gap-2">
             <span className="size-3 rounded-full bg-ember" />
             전기 사용 가능
@@ -227,10 +237,19 @@ export function CampExplorer() {
             <span className="size-3 rounded-full bg-night" />
             전기는 캠핑장 확인 필요
           </li>
+          {chosenOrigins.map(({ code, label, icon }) => (
+            <li key={code} className="mt-1 flex items-center gap-1.5">
+              <img src={icon} alt="" className="-ml-0.5 size-4" />
+              {label.startsWith("출발지") ? label : `${label} (출발지)`}
+            </li>
+          ))}
         </ul>
 
         {map && camps && (
           <div className="absolute top-16 right-3 flex flex-col items-end gap-2">
+            <button type="button" onClick={() => setChoosingOrigin(true)} className={MAP_BUTTON}>
+              {chosenOrigins.length ? `출발지 ${chosenOrigins.length}곳` : "출발지"}
+            </button>
             <button type="button" onClick={findNearMe} className={MAP_BUTTON}>
               내 주변
             </button>
@@ -264,6 +283,24 @@ export function CampExplorer() {
         />
       </section>
       <CompareBar camps={compared} onRemove={toggleCompare} onCompare={() => showCompare(true)} />
+      {choosingOrigin && (
+        <OriginDialog
+          origins={origins}
+          chosen={chosenOrigins}
+          failed={originsFailed}
+          onRetry={() => setOriginsFailed(false)}
+          onAdd={(code) => updateUrl(({ from }) => ({ from: [...from, { code, name: "" }] }))}
+          onRename={(code, name) =>
+            updateUrl(({ from }) => ({
+              from: from.map((origin) => (origin.code === code ? { code, name } : origin)),
+            }))
+          }
+          onRemove={(code) =>
+            updateUrl(({ from }) => ({ from: from.filter((origin) => origin.code !== code) }))
+          }
+          onClose={() => setChoosingOrigin(false)}
+        />
+      )}
       {comparing && compared.length > 1 && (
         <CompareDialog camps={compared} onClose={() => showCompare(false)} />
       )}
