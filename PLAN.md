@@ -201,7 +201,26 @@ modakpin/
 - 엔드포인트(기본 목록): `https://apis.data.go.kr/B551011/GoCamping/basedList`
 - 공통 파라미터: `serviceKey`, `MobileOS=ETC`, `MobileApp=modakpin`, `_type=json`, `numOfRows`, `pageNo`
 - 증분 동기화: `syncList` (수정일 기준) — Phase 1 후반
-- 주요 필드(예상, **T1-1에서 실제 응답으로 검증**): `contentId`, `facltNm`, `mapX`(경도), `mapY`(위도), `doNm`, `sigunguNm`, `addr1`, `induty`, `sbrsCl`(부대시설), `animalCmgCl`(반려동물), `operPdCl`(운영기간), `firstImageUrl`, `tel`, `homepage`, `lineIntro`, `intro`, `modifiedtime`
+- 응답 구조: `response.header.resultCode`(성공 `"0000"`), `response.body.{items.item[], numOfRows, pageNo, totalCount}`. **마지막 페이지를 넘으면 `items`가 객체가 아니라 빈 문자열 `""`이다.** 응답의 `numOfRows`는 요청값이 아니라 실제로 받은 건수다
+- 페이지 크기: `numOfRows=1000` 정상, 5000도 한 번에 전체를 돌려준다(5000 초과는 미확인). 1000건씩이면 4번 호출로 끝난다
+- 전체 건수: `totalCount` 3,116 (2026-12-30). 고유 `contentId` 수와 같다
+- 일일 호출 한도: 응답에 나오지 않아 미확인. 공공데이터포털 마이페이지에서 확인한다
+
+주요 필드 (2026-12-30 전체 3,116건으로 검증. **모든 값은 문자열이고, 값이 없으면 빈 문자열**)
+
+| 필드 | 실제 값 |
+|---|---|
+| `contentId`, `facltNm` | 번호(문자열), 이름 |
+| `mapX`(경도), `mapY`(위도) | 숫자 문자열. 비었거나 국내 범위를 벗어난 곳 8건 |
+| `doNm` | **옛 이름과 새 이름이 섞여 있다**: 강원도 308 / 강원특별자치도 232, 전라북도 66 / 전북특별자치도 54. `전남광주통합특별시` 265 |
+| `sigunguNm`, `addr1` | 빈 값 36건, 5건 |
+| `induty` | 쉼표 구분. 유형은 일반야영장, 자동차야영장, 글램핑, 카라반, 캠프닉. **약 20건에는 에어컨·침대·TV 같은 비품 이름이 섞여 있다** |
+| `sbrsCl`(부대시설) | 쉼표 구분. 전기 2,082건, 빈 값 910건. `마트.편의점`은 한 항목이다 |
+| `animalCmgCl`(반려동물) | 불가능 1,447 / 가능 676 / 가능(소형견) 464 / 빈 값 529 |
+| `operPdCl`(운영기간) | 봄, 여름, 가을, 겨울을 쉼표로 구분. 빈 값 678건 |
+| `manageSttus` | 운영 3,010 / 휴장 106 |
+| `firstImageUrl`, `tel`, `homepage`, `lineIntro`, `intro` | 빈 값이 많다 (788, 1,183, 1,312, 1,485, 1,297건) |
+| `modifiedtime` | `YYYY-MM-DD` (시각 없음) |
 
 > 필드명이나 값 형식이 다르면 이 표와 `transform.ts`를 실제 응답에 맞춰 수정하고, 그 변경을 PLAN.md에도 반영한다.
 
@@ -311,7 +330,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 
 ### Phase 1 — 데이터 파이프라인
 
-- [ ] **T1-1 고캠핑 응답 샘플 확보**
+- [x] **T1-1 고캠핑 응답 샘플 확보**
   - 작업: `basedList` 1페이지(numOfRows=10)를 호출해 `jobs/sync-gocamping/test/fixtures/basedList.sample.json`으로 저장. **응답을 그대로 저장한다. 손으로 쓰거나 기억으로 채우면 안 된다.** 4.1장 필드 표를 실제 값으로 검증·수정. 함께 확인: `numOfRows` 최대값(T1-5는 1000을 가정), 전체 `totalCount`, 개발계정 일일 호출 한도(공개 자료상 오퍼레이션당 1,000회/일).
   - 완료 조건: fixture 파일 존재, `response.header.resultCode`가 성공 코드, `totalCount > 0`, PLAN.md 4.1 갱신(`numOfRows` 최대값 기록)
 - [ ] **T1-2 packages/types**
@@ -321,7 +340,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 작업: 4.2장 스키마, drizzle.config, 첫 마이그레이션, `client.ts`(`@neondatabase/serverless` HTTP 드라이버 + drizzle, `DATABASE_URL`을 인자로 받음 — `process.env` 직접 접근 금지). 마이그레이션은 `DATABASE_URL_UNPOOLED`로 실행하고, 로컬은 개발용 Neon 브랜치에만 적용한다(3장). Neon 무료는 5분 유휴 후 일시정지(첫 요청 지연), 프로젝트당 1GB·100 CU-hours·전송 5GB — `raw` jsonb 보관은 약 3,100행이라 문제없다
   - 완료 조건: `pnpm --filter @modakpin/db db:migrate` 성공, `camps` 테이블과 텍스트 기본 키(`id`) 확인
 - [ ] **T1-4 transform (순수 함수)**
-  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0) 제외, `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생
+  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0) 제외, `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생. 4.1장 실제 값에 맞춘다: 원본이 빈 값이면 파생 필드는 `null`(정보 없음), `가능(소형견)`은 반려동물 가능, `types`에는 유형 5종만 남김, `sido`는 새 이름으로 통일(강원도 → 강원특별자치도, 전라북도 → 전북특별자치도)
   - 완료 조건: fixture 기반 Vitest 통과 (파생 필드 케이스 각 1개 이상)
 - [ ] **T1-5 fetch + upsert + 실행 진입점**
   - 작업: 전 페이지 순회(페이지당 1000건, 실패 시 3회 재시도 + 지수 백오프, 그래도 실패하면 job 실패), `id` 기준 upsert(배치 500), **API 응답에 없는 캠핑장은 삭제**(폐업·정보 삭제 반영). 결과 로그(총건수/신규/갱신/삭제/스킵)
