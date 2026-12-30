@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node --env-file-if-exists=../../.env.local src/index.ts",
     "typecheck": "tsc",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:db": "node --env-file=../../.env.local ../../node_modules/vitest/vitest.mjs run test/db"
   },
   "dependencies": {
-    "@modakpin/db": "workspace:*"
+    "@modakpin/db": "workspace:*",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "@modakpin/config": "workspace:*",
