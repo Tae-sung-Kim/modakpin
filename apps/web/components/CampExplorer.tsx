@@ -113,6 +113,16 @@ export function CampExplorer() {
   const chosenOrigins = useMemo(() => chooseOrigins(from, origins ?? []), [from, origins]);
   useEffect(() => map?.setOrigins(chosenOrigins), [map, chosenOrigins]);
   const roads = useRoads(chosenOrigins.map(({ code }) => code));
+  // 출발지 목록을 못 받아도 거리를 보여 줄 수 없다
+  const trip = {
+    origins: chosenOrigins,
+    roads: roads.roads,
+    failed: roads.failed || (originsFailed && from.length > 0),
+    retry() {
+      setOriginsFailed(false);
+      roads.retry();
+    },
+  };
 
   // 고른 핀을 다시 누르면 빠진다
   useEffect(
@@ -183,7 +193,8 @@ export function CampExplorer() {
 
   function closeOrigins() {
     setChoosingOrigin(false);
-    if (chosenOrigins.length === 0) return;
+    // 비교 창에서 열었으면 비교로 돌아간다
+    if (chosenOrigins.length === 0 || comparing) return;
     // 지도에서 고른 곳은 그대로 두고 목록만 바꾼다
     map?.clearDraw();
     setDrawing(false);
@@ -304,8 +315,7 @@ export function CampExplorer() {
         {rankVisible && visible && (
           <RankList
             camps={visible}
-            origins={chosenOrigins}
-            roads={roads}
+            trip={trip}
             compare={compare}
             onSelect={showOnMap}
             onClose={() => setRanking(false)}
@@ -316,6 +326,7 @@ export function CampExplorer() {
         )}
         <CampSheet
           compare={compare}
+          trip={trip}
           picked={picked}
           overlapping={overlapping}
           onPick={(id) => {
@@ -346,7 +357,12 @@ export function CampExplorer() {
         />
       )}
       {comparing && compared.length > 1 && (
-        <CompareDialog camps={compared} onClose={() => showCompare(false)} />
+        <CompareDialog
+          camps={compared}
+          trip={trip}
+          onChooseOrigin={() => setChoosingOrigin(true)}
+          onClose={() => showCompare(false)}
+        />
       )}
     </>
   );

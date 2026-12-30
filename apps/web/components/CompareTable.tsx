@@ -40,9 +40,9 @@ export function CompareTable({ camps, rows, above, compact, children }: Props) {
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ label, values, same }) => (
+          {rows.map(({ id, label, values, same }) => (
             <tr
-              key={label}
+              key={id}
               className={`border-t border-night/15 align-top ${same ? "" : "bg-mist font-bold"}`}
             >
               <th scope="row" className="px-1 py-2 text-left font-normal break-keep wrap-anywhere">

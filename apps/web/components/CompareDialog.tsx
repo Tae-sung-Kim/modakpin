@@ -1,37 +1,31 @@
 import type { CampSummary } from "@modakpin/types";
 import { useEffect, useRef, useState } from "react";
 import { compareRows } from "@/lib/compare";
+import type { Trip } from "@/lib/useRoads";
 import { CampMemo } from "./CampMemo";
 import { CompareTable } from "./CompareTable";
+import { RoadError, RoadNote } from "./RoadInfo";
 
 const TOOL =
   "min-h-11 rounded-md border border-night px-3 text-sm font-bold aria-pressed:bg-night aria-pressed:text-white";
 
-type Props = { camps: CampSummary[]; onClose: () => void };
+type Props = {
+  camps: CampSummary[];
+  trip: Trip;
+  onChooseOrigin: () => void;
+  onClose: () => void;
+};
 
 /** 담은 캠핑장을 한 표로 비교한다. 열리면 바로 대화상자가 된다. */
-export function CompareDialog({ camps, onClose }: Props) {
+export function CompareDialog({ camps, trip, onChooseOrigin, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [hideSame, setHideSame] = useState(false);
-  const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => ref.current?.showModal(), []);
 
-  const rows = compareRows(camps, origin);
+  const { origins, roads, failed, retry } = trip;
+  const rows = compareRows(camps, failed ? [] : origins, roads);
   const shown = hideSame ? rows.filter((row) => !row.same) : rows;
-
-  function showDistance() {
-    setNotice("내 위치를 찾는 중이에요");
-    // 위치는 이 브라우저 안에서만 쓰고 서버로 보내지 않는다
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setOrigin({ lat: coords.latitude, lng: coords.longitude });
-        setNotice("거리는 도로가 아니라 직선으로 잰 값이에요");
-      },
-      () => setNotice("내 위치를 알 수 없어요. 위치 권한을 허용해 주세요"),
-      { timeout: 10_000, maximumAge: 60_000 },
-    );
-  }
 
   async function share() {
     // 지도에서 잠깐 고른 것은 빼고, 담은 것만 보낸다
@@ -81,8 +75,8 @@ export function CompareDialog({ camps, onClose }: Props) {
         >
           똑같은 항목 숨기기
         </button>
-        <button type="button" onClick={showDistance} className={TOOL}>
-          내 위치에서 거리
+        <button type="button" onClick={onChooseOrigin} className={TOOL}>
+          {origins.length ? "출발지 바꾸기" : "출발지 넣고 거리 보기"}
         </button>
         <button type="button" onClick={share} className={TOOL}>
           링크 공유
@@ -91,6 +85,7 @@ export function CompareDialog({ camps, onClose }: Props) {
       <p role="status" className="mt-2 text-sm empty:hidden">
         {notice}
       </p>
+      {failed && <RoadError onRetry={retry} />}
       <CompareTable
         camps={camps}
         rows={shown}
@@ -117,6 +112,7 @@ export function CompareDialog({ camps, onClose }: Props) {
           ))}
         </tr>
       </CompareTable>
+      <RoadNote origins={origins} />
       <p className="mt-3 text-sm">
         색칠한 줄은 서로 다른 항목이에요. "-"는 고캠핑에 표시가 없다는 뜻이라 캠핑장에 확인해
         주세요. 요금은 공공데이터에 없어요. 메모는 이 기기에만 저장돼요.

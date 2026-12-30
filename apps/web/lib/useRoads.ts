@@ -1,6 +1,7 @@
 import { loadRoads } from "@modakpin/camp-data";
 import type { Roads } from "@modakpin/types";
 import { useEffect, useState } from "react";
+import type { ChosenOrigin } from "./origins.ts";
 
 // 출발지를 더하거나 순서를 바꿔도 이미 받은 파일은 다시 받지 않는다
 const cache = new Map<string, Promise<Roads>>();
@@ -45,3 +46,6 @@ export function useRoads(codes: string[]) {
     },
   };
 }
+
+/** 고른 출발지와 거기서 잰 거리 */
+export type Trip = ReturnType<typeof useRoads> & { origins: ChosenOrigin[] };

@@ -1,6 +1,7 @@
 import type { CampSummary } from "@modakpin/types";
 import Link from "next/link";
 import { campFacts, campRegion } from "@/lib/campText";
+import type { Trip } from "@/lib/useRoads";
 import { type Compare, CompareToggle } from "./CompareToggle";
 import { PickCompare } from "./PickCompare";
 import { Sheet } from "./Sheet";
@@ -53,9 +54,11 @@ type Props = {
   onRemove: (id: string) => void;
   onClose: () => void;
   compare: Compare;
+  trip: Trip;
 };
 
-export function CampSheet({ picked, overlapping, onPick, onRemove, onClose, compare }: Props) {
+export function CampSheet(props: Props) {
+  const { picked, overlapping, onPick, onRemove, onClose, compare, trip } = props;
   const [first] = picked;
   if (overlapping.length === 0 && !first) return null;
   return (
@@ -84,7 +87,7 @@ export function CampSheet({ picked, overlapping, onPick, onRemove, onClose, comp
           </ul>
         </>
       ) : picked.length > 1 ? (
-        <PickCompare camps={picked} compare={compare} onRemove={onRemove} />
+        <PickCompare camps={picked} trip={trip} compare={compare} onRemove={onRemove} />
       ) : (
         first && (
           <>

@@ -1,15 +1,23 @@
 import type { CampSummary } from "@modakpin/types";
 import { useState } from "react";
 import { compareLimit, compareRows } from "@/lib/compare";
+import type { Trip } from "@/lib/useRoads";
 import { CompareTable } from "./CompareTable";
 import { type Compare, CompareToggle } from "./CompareToggle";
+import { RoadError, RoadNote } from "./RoadInfo";
 
-type Props = { camps: CampSummary[]; compare: Compare; onRemove: (id: string) => void };
+type Props = {
+  camps: CampSummary[];
+  trip: Trip;
+  compare: Compare;
+  onRemove: (id: string) => void;
+};
 
 /** 지도에서 고른 캠핑장을 지도 위에서 바로 비교한다. 담은 목록과는 따로다. */
-export function PickCompare({ camps, compare, onRemove }: Props) {
+export function PickCompare({ camps, trip, compare, onRemove }: Props) {
   const [hideSame, setHideSame] = useState(false);
-  const rows = compareRows(camps);
+  const { origins, roads, failed, retry } = trip;
+  const rows = compareRows(camps, failed ? [] : origins, roads);
   return (
     <>
       <div className="flex items-center gap-3 pr-10">
@@ -23,6 +31,7 @@ export function PickCompare({ camps, compare, onRemove }: Props) {
           다른 점만
         </button>
       </div>
+      {failed && <RoadError onRetry={retry} />}
       <CompareTable
         compact
         camps={camps}
@@ -55,6 +64,7 @@ export function PickCompare({ camps, compare, onRemove }: Props) {
           ))}
         </tr>
       </CompareTable>
+      <RoadNote origins={origins} />
       <p className="mt-2 text-sm">
         핀을 누르면 더해지고, {compareLimit()}곳이 넘으면 먼저 고른 곳부터 빠져요. "-"는 고캠핑에
         표시가 없다는 뜻이라 캠핑장에 확인해 주세요.

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { campRegion, isLocated, type Located } from "@/lib/campText";
 import { type ChosenOrigin, roadText } from "@/lib/origins";
-import type { useRoads } from "@/lib/useRoads";
+import type { Trip } from "@/lib/useRoads";
 import { type Compare, CompareToggle } from "./CompareToggle";
+import { RoadCredit, RoadError } from "./RoadInfo";
 import { Sheet } from "./Sheet";
 
 const PAGE = 20;
@@ -67,37 +68,29 @@ function Rows({ ranked, origins, compare, onSelect }: RowsProps) {
   );
 }
 
-type Props = Omit<RowsProps, "ranked"> & {
+type Props = Omit<RowsProps, "ranked" | "origins"> & {
   /** 조건을 통과한 캠핑장 */
   camps: CampSummary[];
-  roads: ReturnType<typeof useRoads>;
+  trip: Trip;
   onClose: () => void;
 };
 
 /** 고른 출발지에서 가까운 순서로 캠핑장을 보여 준다. */
-export function RankList({ camps, roads: { roads, failed, retry }, onClose, ...rest }: Props) {
+export function RankList({ camps, trip, onClose, ...rest }: Props) {
+  const { origins, roads, failed, retry } = trip;
   const ranked = useMemo(() => roads && rankCamps(camps, roads), [camps, roads]);
-  const several = rest.origins.length > 1;
+  const several = origins.length > 1;
   return (
     <Sheet label="가까운 순 목록" onClose={onClose}>
       <h2 className="pr-10 text-lg font-bold">
-        {several ? "모두에게 덜 먼 순" : `${rest.origins[0]?.label}에서 가까운 순`}
+        {several ? "모두에게 덜 먼 순" : `${origins[0]?.label}에서 가까운 순`}
       </h2>
       <p className="mt-1 text-sm">
         {several && "제일 오래 걸리는 사람의 시간이 짧은 순서예요. "}
         시·군·구청에서 차로 출발해 막히지 않을 때 기준이에요. 휴장한 곳은 뺐어요.
       </p>
       {failed ? (
-        <div role="alert" className="mt-3">
-          <p>거리 정보를 불러오지 못했어요.</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-2 min-h-11 rounded-md bg-ember px-5 font-bold text-white"
-          >
-            다시 시도
-          </button>
-        </div>
+        <RoadError onRetry={retry} />
       ) : !ranked ? (
         <p role="status" className="mt-3">
           거리를 불러오는 중이에요
@@ -106,14 +99,14 @@ export function RankList({ camps, roads: { roads, failed, retry }, onClose, ...r
         <p className="mt-3">조건에 맞는 캠핑장이 없어요. 조건을 줄여 보세요.</p>
       ) : (
         // 순서가 바뀌면 처음 20곳부터 다시 보여 준다
-        <Rows key={ranked.map(({ camp }) => camp.id).join()} ranked={ranked} {...rest} />
+        <Rows
+          key={ranked.map(({ camp }) => camp.id).join()}
+          ranked={ranked}
+          origins={origins}
+          {...rest}
+        />
       )}
-      <p className="mt-3 text-xs">
-        도로 정보:{" "}
-        <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2">
-          © OpenStreetMap contributors (ODbL)
-        </a>
-      </p>
+      <RoadCredit />
     </Sheet>
   );
 }

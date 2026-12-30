@@ -30,12 +30,24 @@ export default function PrivacyPage() {
 
         <Section title="위치 정보">
           <p>
-            "내 주변"을 누르고 위치 권한을 허용하면 현재 위치로 가까운 캠핑장을 찾습니다. 위치는
-            사용하는 기기 안에서만 계산에 쓰이고, 모닥핀 서버로 보내거나 저장하지 않습니다.
+            "내 주변"을 누르고 위치 권한을 허용하면 현재 위치로 가까운 캠핑장을 찾습니다. 출발지를
+            고를 때 "내 위치"를 누르면 가장 가까운 시·군·구를 찾습니다. 정확한 위치는 사용하는 기기
+            안에서만 계산에 쓰이고, 모닥핀 서버로 보내거나 저장하지 않습니다.
           </p>
           <p>
             지도가 그 위치로 움직이면 해당 지역의 지도 그림을 지도 제공처에 요청합니다. 권한은
             브라우저나 기기 설정에서 언제든 끌 수 있습니다.
+          </p>
+        </Section>
+
+        <Section title="출발지와 공유 링크">
+          <p>
+            고른 출발지(시·군·구)와 직접 적은 출발지 이름은 페이지 주소에 들어갑니다. 링크를
+            공유하면 받은 사람도 볼 수 있으니, 이름에는 알려져도 괜찮은 말만 적어 주세요.
+          </p>
+          <p>
+            주소와 고른 시·군·구의 거리 파일을 요청할 때 이 내용이 사이트를 제공하는 Cloudflare에
+            전달됩니다. 모닥핀은 따로 모으거나 저장하지 않습니다.
           </p>
         </Section>
 
@@ -72,6 +84,27 @@ export default function PrivacyPage() {
           <p>
             캠핑장 정보는 한국관광공사 고캠핑 공공데이터이며 실제와 다를 수 있습니다. 방문 전에
             캠핑장에 직접 확인해 주세요.
+          </p>
+        </Section>
+
+        <Section title="도로 거리 정보">
+          <p>
+            도로 거리와 시간은{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              className="underline underline-offset-4"
+            >
+              © OpenStreetMap contributors
+            </a>
+            의 데이터로 계산한 값이며 실제와 다를 수 있습니다. 계산한 거리 파일(
+            <code>/road/시군구코드.json</code>)은{" "}
+            <a
+              href="https://opendatacommons.org/licenses/odbl/1-0/"
+              className="underline underline-offset-4"
+            >
+              Open Database License(ODbL)
+            </a>
+            로 자유롭게 받아 쓸 수 있습니다. 시군구코드는 <code>/origins.json</code>에 있습니다.
           </p>
         </Section>
 

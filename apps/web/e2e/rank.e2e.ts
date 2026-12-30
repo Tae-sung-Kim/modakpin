@@ -87,7 +87,7 @@ test("출발지를 고르고 창을 닫으면 가까운 순 목록이 열린다"
   const dialog = page.getByRole("dialog", { name: "어디서 출발해요?" });
   await dialog.getByRole("searchbox").fill("광주시");
   await dialog.getByRole("button", { name: "경기도 광주시", exact: true }).click();
-  await dialog.getByRole("button", { name: "캠핑장 보기" }).click();
+  await dialog.getByRole("button", { name: "다 골랐어요" }).click();
   await expect(listOf(page).getByRole("heading")).toHaveText("출발지 1에서 가까운 순");
   await expect.poll(async () => (await names(page))[0]).toBe("양평네스트캠핑장");
 });
