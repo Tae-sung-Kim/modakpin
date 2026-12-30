@@ -12,11 +12,11 @@ export function CompareBar({ camps, onRemove, onCompare }: Props) {
   return (
     <section
       aria-label="비교에 담은 캠핑장"
-      className="flex items-center gap-2 bg-night px-4 py-2 text-white"
+      className="animate-rise flex items-center gap-2 bg-night px-4 py-2 text-white"
     >
       <ul className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
         {camps.map((camp) => (
-          <li key={camp.id} className="shrink-0">
+          <li key={camp.id} className="animate-appear shrink-0">
             <button
               type="button"
               aria-label={`${camp.name} 비교에서 빼기`}

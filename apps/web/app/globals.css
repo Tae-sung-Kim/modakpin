@@ -5,6 +5,51 @@
   --color-ember: #c9400c;
   --color-night: #1e2a4a;
   --color-mist: #e6ebf3;
+
+  --animate-rise: rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-appear: appear 200ms ease-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  button {
+    transition:
+      scale 120ms ease-out,
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms;
+  }
+  button:active:not(:disabled) {
+    scale: 0.96;
+  }
+  dialog[open] {
+    animation: var(--animate-rise);
+  }
+  dialog[open]::backdrop {
+    animation: var(--animate-appear);
+  }
+}
+
+/* layer 밖에 두어 위와 Tailwind의 움직임보다 우선한다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none;
+    transition: none;
+  }
 }
 
 /* OpenLayers 기본 버튼은 작아서 손가락으로 누르기 어렵다 */

@@ -10,6 +10,7 @@ import Fill from "ol/style/Fill";
 import Stroke from "ol/style/Stroke";
 import Style from "ol/style/Style";
 import Text from "ol/style/Text";
+import { motionMs } from "./motion";
 
 const NAVY = "#1e2a4a";
 const ORANGE = "#c9400c";
@@ -90,14 +91,24 @@ export function nameStyle(cluster: FeatureLike, picked: string[] = []) {
   });
 }
 
+const GROW_MS = 200;
+
 /** 캠핑장 핀 레이어. 가까운 핀은 하나로 묶는다. */
 export function createCampLayer() {
   const source = new VectorSource<Feature<Point>>();
   let picked: string[] = [];
+  let growing: { id: string; scale: number } | null = null;
   const clusters = new Cluster({ source, distance: CLUSTER_DISTANCE });
   const layer = new VectorLayer({
     source: clusters,
-    style: (cluster) => campStyle(cluster, picked),
+    style: (cluster) => {
+      const style = campStyle(cluster, picked);
+      const [camp, ...others]: Feature[] = cluster.get("features");
+      if (growing && !others.length && camp?.getId() === growing.id) {
+        style.getImage()?.setScale(growing.scale);
+      }
+      return style;
+    },
   });
   // 겹치는 이름은 하나만 보인다. 핀까지 숨지 않게 층을 나눈다
   const nameLayer = new VectorLayer({
@@ -108,13 +119,30 @@ export function createCampLayer() {
     minZoom: NAME_ZOOM - 0.01,
   });
 
+  /** 방금 고른 핀을 보통 핀 크기에서 키운다. */
+  function grow(id: string) {
+    const start = performance.now();
+    const step = () => {
+      // 그 사이 다른 핀을 골랐으면 그 핀에 맡긴다
+      if (growing?.id !== id) return;
+      const progress = Math.min((performance.now() - start) / GROW_MS, 1);
+      growing = progress < 1 ? { id, scale: 0.6 + 0.4 * (1 - (1 - progress) ** 2) } : null;
+      layer.changed();
+      if (growing) requestAnimationFrame(step);
+    };
+    growing = { id, scale: 0.6 };
+    requestAnimationFrame(step);
+  }
+
   return {
     layer,
     nameLayer,
     source,
     /** 고른 캠핑장의 핀에 순서대로 번호를 단다. */
     setPicked(ids: string[]) {
+      const added = ids.find((id) => !picked.includes(id));
       picked = ids;
+      if (added && motionMs(GROW_MS)) grow(added);
       layer.changed();
       nameLayer.changed();
     },

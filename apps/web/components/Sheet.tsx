@@ -13,7 +13,7 @@ export function Sheet({ label, onClose, wide, children }: Props) {
       ref={ref}
       aria-label={label}
       tabIndex={-1}
-      className={`absolute inset-x-0 bottom-0 z-10 overflow-y-auto rounded-t-2xl bg-white p-4 shadow-[0_-4px_24px_rgb(30_42_74/0.25)] outline-none sm:bottom-4 sm:left-4 sm:rounded-2xl ${wide ? "max-h-[65%] sm:max-h-[75%] sm:w-[28rem]" : "max-h-[60%] sm:w-96"}`}
+      className={`animate-rise absolute inset-x-0 bottom-0 z-10 overflow-y-auto rounded-t-2xl bg-white p-4 shadow-[0_-4px_24px_rgb(30_42_74/0.25)] outline-none sm:bottom-4 sm:left-4 sm:rounded-2xl ${wide ? "max-h-[65%] sm:max-h-[75%] sm:w-[28rem]" : "max-h-[60%] sm:w-96"}`}
     >
       <button
         type="button"

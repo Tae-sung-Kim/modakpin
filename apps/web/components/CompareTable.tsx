@@ -26,7 +26,7 @@ export function CompareTable({ camps, rows, above, compact, children }: Props) {
           <tr className="align-top">
             <td className={compact ? "w-16" : "w-16 sm:w-28"} />
             {camps.map((camp, index) => (
-              <th key={camp.id} scope="col" className="p-1.5 text-left">
+              <th key={camp.id} scope="col" className="animate-appear p-1.5 text-left">
                 {above?.(camp, index)}
                 <Link
                   href={`/camp/${camp.id}/`}
@@ -49,7 +49,10 @@ export function CompareTable({ camps, rows, above, compact, children }: Props) {
                 {label}
               </th>
               {values.map((value, index) => (
-                <td key={camps[index]?.id} className="px-1.5 py-2 break-keep wrap-anywhere">
+                <td
+                  key={camps[index]?.id}
+                  className="animate-appear px-1.5 py-2 break-keep wrap-anywhere"
+                >
                   {value}
                 </td>
               ))}
