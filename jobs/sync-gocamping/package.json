@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./transform": "./src/transform.ts"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=../../.env.local src/index.ts",
     "typecheck": "tsc",

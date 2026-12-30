@@ -1,0 +1,140 @@
+{
+  "generatedAt": "2026-12-30T00:00:00.000Z",
+  "camps": [
+    {
+      "id": "444",
+      "name": "판앤팜 치유정원",
+      "lat": 36.1840801,
+      "lng": 126.7225639,
+      "sido": "충청남도",
+      "sigungu": "부여군",
+      "types": [
+        "일반야영장"
+      ],
+      "hasPower": true,
+      "petAllowed": false,
+      "winterOpen": null,
+      "suspended": false,
+      "thumbnail": "https://gocamping.or.kr/upload/camp/444/thumb/thumb_720_8076vNmjxAsH6alSAytClW9i.jpg",
+      "addr": "충청남도 부여군 옥산면 신안로40번길 90",
+      "facilities": [
+        "전기",
+        "무선인터넷",
+        "장작판매",
+        "온수",
+        "물놀이장",
+        "놀이터",
+        "산책로",
+        "운동시설"
+      ],
+      "tel": "041-833-7001",
+      "homepage": "https://www.glampingpan.co.kr/",
+      "intro": "충남 부여군 옥산면의 청정 숲과 호수 사이에 자리한 체류형 농촌체험·치유관광 시설, 판앤팜치유정원입니다. 독립형 글램핑 14동을 운영하며 에르메스동(6동)은 객실 내 개별 화장실·샤워실을, 에코동(3동)·판동(5동)은 관리동 공용 화장실·샤워실을 이용합니다. 108㎡ 실내체험장, 힐링가든, 텃밭, 수영장, 숲속 산책로, 동물농장(토끼·염소·닭·오리)과 인접 저수지를 갖추고 있어 글램핑 숙박·당일 이용(데이유즈)·장기체류는 물론 화덕피자 만들기, 족욕·명상, 테라리움, 반려식물 심기, 농산물 수확, 학교 체험학습 및 기업·단체 워크숍을 운영합니다. 우수 치유농업시설, 농촌융복합산업(6차산업), 충남교육청 우수체험학습장, 농촌관광 클린사업장, 교육부 교육기부 진로체험 인증기관 등 5대 공식 인증을 보유하고 있습니다."
+    },
+    {
+      "id": "7125",
+      "name": "네스트캠핑장",
+      "lat": 37.9362787859454,
+      "lng": 127.541317461572,
+      "sido": "경기도",
+      "sigungu": "가평군",
+      "types": [
+        "일반야영장"
+      ],
+      "hasPower": true,
+      "petAllowed": true,
+      "winterOpen": true,
+      "suspended": false,
+      "thumbnail": "https://gocamping.or.kr/upload/camp/7125/thumb/thumb_720_5615Yx2qVGQT8dYA4Vsqj4LJ.jpeg",
+      "addr": "경기도 가평군 북면 화악산로 943-50",
+      "facilities": [
+        "전기",
+        "장작판매",
+        "온수",
+        "산책로",
+        "마트.편의점"
+      ],
+      "tel": null,
+      "homepage": "http://m.cafe.naver.com/nestcamping23.cafe?",
+      "intro": "가평 화악산 넓은 계곡과 기암절벽이 아름다운 네스트캠핑장"
+    },
+    {
+      "id": "100236",
+      "name": "양평네스트캠핑장",
+      "lat": 37.5451753127934,
+      "lng": 127.698718384257,
+      "sido": "경기도",
+      "sigungu": "양평군",
+      "types": [
+        "자동차야영장"
+      ],
+      "hasPower": true,
+      "petAllowed": true,
+      "winterOpen": false,
+      "suspended": false,
+      "thumbnail": "https://gocamping.or.kr/upload/camp/100236/thumb/thumb_720_73128spX0QLoXoRUTU7ZhMHP.jpg",
+      "addr": "경기도 양평군 청운면 비룡1길 49-19",
+      "facilities": [
+        "전기",
+        "무선인터넷",
+        "장작판매",
+        "물놀이장",
+        "운동시설"
+      ],
+      "tel": "010-3889-0443",
+      "homepage": "http://m.cafe.naver.com/nestcamping23.cafe?",
+      "intro": "경기도 양평군 청운면에 위치한 윤오토캠핑장은  사계절 아름다운 캠핑장으로 은하수 별빛이 흐르고 바람과 숲, 흑천이 함께 하는 오토캠핑장입니다."
+    },
+    {
+      "id": "102073",
+      "name": "코브 노마드",
+      "lat": 37.6367069405002,
+      "lng": 126.550817852217,
+      "sido": "경기도",
+      "sigungu": "김포시",
+      "types": [
+        "자동차야영장"
+      ],
+      "hasPower": null,
+      "petAllowed": null,
+      "winterOpen": null,
+      "suspended": false,
+      "thumbnail": null,
+      "addr": "경기도 김포시 대곶면 약암로 937-26",
+      "facilities": [],
+      "tel": "010-3264-3115",
+      "homepage": "http://www.coveiseverywhere.com/",
+      "intro": "김포에서 만날 수 있는 최고의 시설을 자랑하는 코브 노마드입니다."
+    },
+    {
+      "id": "102169",
+      "name": "타임투스테이",
+      "lat": 37.1541771392731,
+      "lng": 127.727533383828,
+      "sido": "충청북도",
+      "sigungu": "충주시",
+      "types": [
+        "일반야영장"
+      ],
+      "hasPower": true,
+      "petAllowed": true,
+      "winterOpen": true,
+      "suspended": false,
+      "thumbnail": "https://gocamping.or.kr/upload/camp/102169/thumb/thumb_720_881679L9zPv1wxtEYlclFEya.jpg",
+      "addr": "충청북도 충주시 앙성면 모점1길 229-26",
+      "facilities": [
+        "전기",
+        "무선인터넷",
+        "장작판매",
+        "온수",
+        "트렘폴린",
+        "물놀이장",
+        "산책로",
+        "마트.편의점"
+      ],
+      "tel": null,
+      "homepage": "https://naver.me/xCjPPIHI",
+      "intro": null
+    }
+  ]
+}

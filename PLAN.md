@@ -349,9 +349,13 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
     - 좌표가 없어 transform에서 걸러진 캠핑장도 "응답에 있음"으로 센다. 이미 DB에 있으면 지우지 않는다
     - 삭제 여부와 대상 id를 정하는 부분은 순수 함수로 분리한다
   - 완료 조건: `pnpm --filter @modakpin/sync-gocamping start` 로컬 성공, `select count(*) from camps`가 totalCount와 ±(스킵 건수) 이내. 삭제 판단 단위 테스트 통과(정상 삭제 / 마지막 페이지가 비어 `totalCount`보다 적음 → 삭제 안 함 / 90% 미만 → 삭제 안 함 / 좌표 없는 캠핑장 유지). `test:db` 통과(같은 데이터를 두 번 동기화해도 행 수와 id가 그대로)
-- [ ] **T1-6 빌드용 스냅샷 내보내기**
+- [x] **T1-6 빌드용 스냅샷 내보내기**
   - 작업: `packages/db`에 `listAllCamps(db)`(`raw` 제외)를 만들고, `jobs/export-snapshot`이 이를 쿼리 1번으로 읽어 `Snapshot` 형태(4.3장, `id`·`lat`·`lng` 포함)로 저장(zod 검증). 출력 경로는 인자로 받는다(기본 `apps/web/data/camps.json`). `camps.sample.json`은 T1-1 fixture를 T1-4 transform에 넣고 행→`CampDetail`로 바꿔 `jobs/export-snapshot/test/fixtures/camps.sample.json`에 만든다. 저장할 때 `CampSummary[]`로 줄인 목록의 gzip 크기를 함께 출력한다(5장 상한 500KB). **`apps/web`은 아직 없으므로 건드리지 않는다. web의 `prebuild`(없으면 샘플 복사)와 샘플 배치는 T4-0에서 한다.**
   - 완료 조건: `test:db` 통과(DB 있을 때 스냅샷의 camps 수 = DB 행 수, skip 0건), 샘플 스냅샷이 zod 검증을 통과하는 단위 테스트, 실제 데이터의 gzip 크기를 10장에 기록(500KB를 넘으면 `BLOCKED.md`)
+- [~] **T1-7 좌표 없는 캠핑장을 주소로 찾기 (VWorld 키 대기)**
+  - 사람: VWorld 키 발급(11장), VWorld 주소→좌표(지오코더) API 약관에서 **결과를 DB에 저장해도 되는지** 확인. 둘 다 되면 `[ ]`로 바꾼다. 저장이 안 되면 다른 방법을 다시 정한다
+  - 작업: 동기화 때 `mapX`/`mapY`가 빈 캠핑장(2026-12-30 기준 8곳)의 주소로 좌표를 구해 저장한다. 주소는 `addr1`, 비어 있으면 `addr2`(8곳 중 5곳이 `addr2`에만 있음). 못 찾거나 API가 실패하면 지금처럼 스킵하고 동기화는 계속한다. 서버용 키 이름은 이때 정해 3장과 `.env.example`에 추가한다
+  - 완료 조건: 단위 테스트(`addr1` 사용 / `addr2` 대체 / 못 찾으면 스킵 / API 실패해도 계속) 통과, 로컬 동기화에서 스킵 건수 감소
 
 ### Phase 2 — 브라우저 검색 로직
 
@@ -388,7 +392,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 작업: 전기/반려견/동계/유형 필터(`filterCamps`), 상태를 쿼리스트링에 반영, 결과 개수 표시
   - 완료 조건: Playwright — 필터 클릭 시 URL과 결과 개수 변경, 그 URL로 다시 열면 같은 결과
 - [ ] **T4-3 바텀시트 상세**
-  - 작업: 마커 선택 시 요약 시트(휴장이면 "휴장" 표시), "자세히" 링크(`/camp/[id]`, 페이지는 T5-1에서 생성)
+  - 작업: 마커 선택 시 요약 시트(휴장이면 "휴장" 표시, 정보가 없으면 10장 문구), "자세히" 링크(`/camp/[id]`, 페이지는 T5-1에서 생성)
   - 완료 조건: Playwright — 마커 클릭 → 시트 표시, 링크 href 확인 (이동 검증은 T5-1 이후)
 - [ ] **T4-4 반경 검색 UI**
   - 작업: "내 위치"(Geolocation), "반경 그리기" → `findCampsNear` → 거리순 리스트
@@ -403,7 +407,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 ### Phase 5 — SEO, 배포 & 수익화
 
 - [ ] **T5-1 상세 페이지 정적 생성**
-  - 작업: `/camp/[id]` — `generateStaticParams`로 스냅샷(`data/camps.json`)의 전 캠핑장 생성, `dynamicParams = false`, 메타데이터(title/description/OG, 0.1 표기 규칙), JSON-LD(`Campground`), 데이터 출처 표기, 휴장이면 "휴장" 표시, 정적 미니맵(지연 로드)
+  - 작업: `/camp/[id]` — `generateStaticParams`로 스냅샷(`data/camps.json`)의 전 캠핑장 생성, `dynamicParams = false`, 메타데이터(title/description/OG, 0.1 표기 규칙), JSON-LD(`Campground`), 데이터 출처 표기, 휴장이면 "휴장" 표시, 정보가 없으면 10장 문구, 정적 미니맵(지연 로드)
   - 완료 조건: 빌드 결과 `out/camp/<id>/index.html`에 title·JSON-LD 포함
 - [ ] **T5-2 지역 페이지 + sitemap + robots**
   - 작업: `/region/[sido]` 정적 생성, `sitemap.ts`(전 캠핑장 + 지역), `robots.ts` — 모두 스냅샷에서 읽음
@@ -581,6 +585,9 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-24 | 미확인: TypeScript 7과 Next.js 빌드의 호환. T4-0에서 확인하고 안 되면 web만 호환 버전으로 고정 |
 | 2026-12-30 | 휴장 캠핑장(106곳)은 빼지 않고 지도에 두되 시트와 상세 페이지에 "휴장"으로 표시한다 (`suspended` 필드) |
 | 2026-12-30 | `hasPower: false`는 "전기 불가 확인"이 아니라 부대시설 목록에 전기가 없다는 뜻이다(소개글에는 전기를 쓸 수 있다고 적힌 곳도 있음). 화면에는 "전기 불가"로 쓰지 않는다 |
+| 2026-12-30 | **정보 없음 문구: "캠핑장 확인 필요"**. `hasPower`가 `null` 또는 `false`, `petAllowed`·`winterOpen`이 `null`일 때 쓴다 |
+| 2026-12-30 | 좌표 없는 캠핑장(8곳)은 주소로 좌표를 찾아 지도에 올린다 (T1-7) |
+| 2026-12-30 | `/camps.json` 크기 실측: 3,108곳, gzip 175.7KB (상한 500KB) |
 
 ## 11. 착수 전 사람이 할 일
 
