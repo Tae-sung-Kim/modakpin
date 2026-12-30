@@ -79,6 +79,14 @@ describe("카메라", () => {
     expect(animate.mock.calls[0]?.[0]).toMatchObject({ center: fromLonLat([127, 37]), zoom: 14 });
   });
 
+  test("아래가 가려지면 그 절반만큼 위에 보이게 한다", () => {
+    const animate = vi.spyOn(map.getView(), "animate").mockReturnValue();
+    flyTo(map, { lat: 37, lng: 127, zoom: 10, bottomInset: 200 });
+    const [x = 0, y = 0] = fromLonLat([127, 37]);
+    const shift = 100 * map.getView().getResolutionForZoom(10);
+    expect(animate.mock.calls[0]?.[0]).toMatchObject({ center: [x, y - shift] });
+  });
+
   test("fitToCamps는 좌표가 있는 캠핑장만 쓰고, 없으면 움직이지 않는다", () => {
     const fit = vi.spyOn(map.getView(), "fit").mockReturnValue();
     fitToCamps(map, [{ lat: null, lng: null }]);

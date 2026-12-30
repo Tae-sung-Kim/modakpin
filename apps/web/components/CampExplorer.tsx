@@ -14,6 +14,9 @@ import { SearchBox } from "./SearchBox";
 
 const MY_LOCATION_RADIUS_KM = 30;
 
+/** 모바일에서는 정보 창이 지도 아래쪽을 가린다. 넓은 화면(sm 이상)은 옆에 떠서 가리지 않는다. */
+const sheetInset = () => (window.innerWidth < 640 ? 280 : 0);
+
 const MAP_BUTTON =
   "min-h-11 rounded-md bg-white px-4 font-bold shadow aria-pressed:bg-ember aria-pressed:text-white";
 
@@ -71,7 +74,7 @@ export function CampExplorer() {
 
   function showOnMap({ id, lat, lng }: { id: string; lat: number; lng: number }) {
     setSelectedIds([id]);
-    map?.flyTo({ lat, lng });
+    map?.flyTo({ lat, lng, bottomInset: sheetInset() });
   }
 
   function clearArea() {
@@ -105,7 +108,7 @@ export function CampExplorer() {
           radiusKm: MY_LOCATION_RADIUS_KM,
           title: `내 위치에서 ${MY_LOCATION_RADIUS_KM}km 안`,
         });
-        map?.flyTo({ ...center, zoom: 10 });
+        map?.flyTo({ ...center, zoom: 10, bottomInset: sheetInset() });
       },
       () => setNotice("내 위치를 알 수 없어요. 위치 권한을 허용하거나 반경을 직접 그려 보세요"),
       { timeout: 10_000, maximumAge: 60_000 },

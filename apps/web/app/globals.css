@@ -6,3 +6,9 @@
   --color-night: #1e2a4a;
   --color-mist: #e6ebf3;
 }
+
+/* OpenLayers 기본 버튼은 작아서 손가락으로 누르기 어렵다 */
+.ol-viewport .ol-control button {
+  width: 2.75rem;
+  height: 2.75rem;
+}

@@ -399,7 +399,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T4-5 이름·지역 검색**
   - 작업: 이미 받은 목록에서 `searchCamps`로 캠핑장 이름·지역을 찾고, 선택하면 지도 이동(좌표가 `null`이면 상세 페이지로 이동). 추가 파일이나 요청 없음
   - 완료 조건: Playwright — 이름 일부 입력 시 결과 표시, 선택하면 해당 위치로 지도 이동
-- [ ] **T4-6 모바일 우선 레이아웃**
+- [x] **T4-6 모바일 우선 레이아웃**
   - 작업: 360px 기준, 터치 타깃 44px 이상, safe-area 대응
   - 완료 조건: Playwright 360px 뷰포트에서 주요 버튼 크기 44px 이상, 가로 스크롤 없음
 
