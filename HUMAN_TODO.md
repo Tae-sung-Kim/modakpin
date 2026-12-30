@@ -21,7 +21,7 @@
    - `GOCAMPING_SERVICE_KEY`
 4. [ ] 같은 화면의 **Variables** 탭에 `NEXT_PUBLIC_VWORLD_KEY`를 등록한다. 없으면 배경지도가 OSM으로 나온다.
 5. [ ] VWorld 키의 서비스 URL이 `https://camp.taesunglab.com`인지 확인한다.
-6. [ ] `develop`을 push하고 GitHub Actions의 CI가 녹색인지 확인한다.
+6. [ ] `develop`을 push하고 GitHub Actions의 CI가 녹색인지 확인한다. `check`와 `road` 두 개가 모두 녹색이어야 한다. `road`가 빨간색이면 도로 거리 계산이 배포 때도 실패하므로 먼저 알려 준다.
 7. [ ] `develop`을 `main`에 병합한다. **병합하면 바로 배포가 시작된다.** 첫 배포는 push라서 동기화를 건너뛰는데, 운영 DB가 비어 있어 "0건" 오류로 멈추는 것이 정상이다.
 8. [ ] GitHub → Actions → "Daily sync and deploy" → Run workflow(`main`)로 직접 실행한다. 이때 운영 DB가 채워지고 배포된다.
 9. [ ] `https://camp.taesunglab.com`에서 지도와 상세 페이지, `/camps.json`을 확인한다. `camp` DNS 레코드는 미리 만들지 않는다(자동 생성).

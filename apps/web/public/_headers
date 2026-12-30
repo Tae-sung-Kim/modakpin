@@ -1,2 +1,6 @@
 /camps.json
   Access-Control-Allow-Origin: *
+/origins.json
+  Access-Control-Allow-Origin: *
+/road/*
+  Access-Control-Allow-Origin: *

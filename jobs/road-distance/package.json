@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "graph": "node src/graph.ts",
+    "check-osrm": "node src/check.ts",
     "start": "node src/index.ts",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests"

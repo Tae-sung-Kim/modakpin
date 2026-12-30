@@ -28,3 +28,17 @@ jobs:
       - run: pnpm --filter @modakpin/web check-assets
       - run: pnpm --filter @modakpin/web exec playwright install --with-deps chromium
       - run: pnpm --filter @modakpin/web e2e
+
+  # 배포에서 쓰는 길찾기 프로그램이 같은 러너에서 실행되는지 미리 본다
+  road:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @modakpin/road-distance check-osrm

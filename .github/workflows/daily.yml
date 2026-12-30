@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04 # osrm 실행 파일이 GLIBC 2.43을 요구한다
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -43,6 +43,21 @@ jobs:
         run: pnpm --filter @modakpin/export-snapshot start
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # 도로 지도는 한 달에 한 번만 새로 받는다. 거리는 새 캠핑장이 들어가게 매번 계산한다
+      - name: Get month
+        id: month
+        run: echo "value=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Restore road graph
+        id: graph
+        uses: actions/cache@v6
+        with:
+          path: jobs/road-distance/graph
+          key: road-graph-${{ steps.month.outputs.value }}-${{ hashFiles('jobs/road-distance/package.json', 'jobs/road-distance/src/graph.ts') }}
+      - name: Build road graph
+        if: steps.graph.outputs.cache-hit != 'true'
+        run: pnpm --filter @modakpin/road-distance graph
+      - name: Calculate road distances
+        run: pnpm --filter @modakpin/road-distance start
       - name: Build
         run: pnpm --filter @modakpin/web build
         env:
