@@ -1,0 +1,1 @@
+ALTER TABLE "camps" ADD COLUMN "pet_small_only" boolean DEFAULT false NOT NULL;

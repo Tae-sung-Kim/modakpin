@@ -18,3 +18,7 @@ test("전기 false는 안 된다고 단정하지 않는다", () => {
     "운영 안 함",
   ]);
 });
+
+test("소형견만 되는 곳은 따로 알린다", () => {
+  expect(values({ petAllowed: true, petSmallOnly: true })[1]).toBe("소형견만 가능");
+});

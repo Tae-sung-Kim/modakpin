@@ -39,6 +39,13 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="메모">
+          <p>
+            캠핑장 비교에서 적은 메모는 사용하는 기기의 브라우저에만 저장됩니다. 모닥핀은 그 내용을
+            볼 수 없고, 브라우저의 사이트 데이터를 지우면 함께 지워집니다.
+          </p>
+        </Section>
+
         <Section title="외부 서비스">
           <p>
             페이지를 열면 아래 서비스에 접속하며, 이때 IP 주소와 브라우저 정보가 전달될 수 있습니다.

@@ -12,6 +12,7 @@ export const camps = pgTable("camps", {
   facilities: text("facilities").array().notNull(), // sbrsCl 분해
   hasPower: boolean("has_power"), // facilities에 "전기" 포함 여부
   petAllowed: boolean("pet_allowed"), // animalCmgCl 해석
+  petSmallOnly: boolean("pet_small_only").default(false).notNull(), // animalCmgCl이 "가능(소형견)"
   winterOpen: boolean("winter_open"), // operPdCl에 "겨울" 포함 여부
   suspended: boolean("suspended").notNull(), // manageSttus가 "휴장"
   thumbnail: text("thumbnail"),

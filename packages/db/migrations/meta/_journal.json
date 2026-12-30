@@ -15,6 +15,13 @@
       "when": 1798596824691,
       "tag": "0001_nullable_coords",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798606718531,
+      "tag": "0002_pet_small_only",
+      "breakpoints": true
     }
   ]
 }

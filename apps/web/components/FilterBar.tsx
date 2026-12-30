@@ -28,7 +28,7 @@ export function FilterBar({ filter, onChange }: Props) {
     });
 
   return (
-    <fieldset className="flex gap-2 overflow-x-auto bg-night px-4 pt-1 pb-3">
+    <fieldset className="flex min-w-0 gap-2 overflow-x-auto bg-night px-4 pt-1 pb-3">
       <legend className="sr-only">캠핑장 조건</legend>
       <Chip
         pressed={Boolean(filter.power)}

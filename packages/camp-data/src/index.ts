@@ -24,8 +24,8 @@ export type NearbyCamp = CampSummary & Point & { distanceKm: number };
 const EARTH_RADIUS_KM = 6371;
 const toRad = (degree: number) => (degree * Math.PI) / 180;
 
-/** 두 지점의 거리(하버사인 공식). */
-function distanceKm(a: Point, b: Point) {
+/** 두 지점의 직선거리(하버사인 공식). */
+export function distanceKm(a: Point, b: Point) {
   const h =
     Math.sin(toRad(b.lat - a.lat) / 2) ** 2 +
     Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(toRad(b.lng - a.lng) / 2) ** 2;

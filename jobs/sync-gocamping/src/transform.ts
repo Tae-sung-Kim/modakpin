@@ -81,6 +81,7 @@ export function transform(raw: RawCamp): CampRow {
     facilities,
     hasPower: includes(facilities, "전기"),
     petAllowed: parsePet(raw.animalCmgCl),
+    petSmallOnly: raw.animalCmgCl === "가능(소형견)",
     winterOpen: includes(list(raw.operPdCl), "겨울"),
     suspended: raw.manageSttus === "휴장",
     thumbnail: text(raw.firstImageUrl),

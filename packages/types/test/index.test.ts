@@ -9,8 +9,10 @@ const summary: CampSummary = {
   sido: "충청남도",
   sigungu: "부여군",
   types: ["일반야영장"],
+  facilities: ["전기", "온수"],
   hasPower: true,
   petAllowed: false,
+  petSmallOnly: false,
   winterOpen: null,
   suspended: false,
   thumbnail: null,
@@ -18,7 +20,6 @@ const summary: CampSummary = {
 const detail: CampDetail = {
   ...summary,
   addr: "충청남도 부여군 옥산면 신안로40번길 90",
-  facilities: ["전기", "온수"],
   tel: null,
   homepage: null,
   intro: null,

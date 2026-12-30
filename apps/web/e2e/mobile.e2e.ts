@@ -12,15 +12,15 @@ const smallTargets = (page: Page) =>
       .map(({ element }) => element.getAttribute("aria-label") ?? element.textContent),
   );
 
-const scrollsSideways = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+// 휴대폰에서는 내용이 넘치면 innerWidth도 같이 커지므로 정해 둔 화면 폭과 비교한다
+const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
 test("360px에서 버튼은 44px 이상이고 가로로 넘치지 않는다", async ({ page }) => {
   await page.goto("/");
   await clickTopPin(page);
   await expect(page.getByRole("link", { name: "자세히 보기" })).toBeVisible();
   expect(await smallTargets(page)).toEqual([]);
-  expect(await scrollsSideways(page)).toBe(false);
+  expect(await pageWidth(page)).toBe(360);
 });
 
 test("한 화면에 지도와 출처가 모두 들어온다", async ({ page }) => {

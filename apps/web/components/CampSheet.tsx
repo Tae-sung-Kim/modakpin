@@ -1,9 +1,15 @@
 import type { CampSummary } from "@modakpin/types";
 import Link from "next/link";
 import { campFacts, campRegion } from "@/lib/campText";
+import { compareLimit } from "@/lib/compare";
 import { Sheet } from "./Sheet";
 
-function CampSummaryView({ camp }: { camp: CampSummary }) {
+type Compare = { ids: string[]; onToggle: (id: string) => void };
+
+function CampSummaryView({ camp, compare }: { camp: CampSummary; compare: Compare }) {
+  const limit = compareLimit();
+  const added = compare.ids.includes(camp.id);
+  const full = !added && compare.ids.length >= limit;
   return (
     <>
       <h2 className="pr-10 text-lg font-bold">{camp.name}</h2>
@@ -28,13 +34,24 @@ function CampSummaryView({ camp }: { camp: CampSummary }) {
           ))}
         </dl>
       </div>
-      <Link
-        href={`/camp/${camp.id}/`}
-        prefetch={false}
-        className="mt-4 flex min-h-11 items-center justify-center rounded-md bg-ember px-5 font-bold text-white"
-      >
-        자세히 보기
-      </Link>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          aria-pressed={added}
+          disabled={full}
+          onClick={() => compare.onToggle(camp.id)}
+          className="min-h-11 rounded-md border-2 border-night px-3 font-bold aria-pressed:bg-night aria-pressed:text-white disabled:border-mist"
+        >
+          {added ? "비교에서 빼기" : full ? `비교는 ${limit}곳까지` : "비교에 담기"}
+        </button>
+        <Link
+          href={`/camp/${camp.id}/`}
+          prefetch={false}
+          className="flex min-h-11 items-center justify-center rounded-md bg-ember px-5 font-bold text-white"
+        >
+          자세히 보기
+        </Link>
+      </div>
     </>
   );
 }
@@ -44,15 +61,16 @@ type Props = {
   camps: CampSummary[];
   onSelect: (id: string) => void;
   onClose: () => void;
+  compare: Compare;
 };
 
-export function CampSheet({ camps, onSelect, onClose }: Props) {
+export function CampSheet({ camps, onSelect, onClose, compare }: Props) {
   const [first] = camps;
   if (!first) return null;
   return (
     <Sheet label="선택한 캠핑장" onClose={onClose}>
       {camps.length === 1 ? (
-        <CampSummaryView key={first.id} camp={first} />
+        <CampSummaryView key={first.id} camp={first} compare={compare} />
       ) : (
         <>
           <h2 className="pr-10 text-lg font-bold">이 자리에 캠핑장이 {camps.length}곳 있어요</h2>

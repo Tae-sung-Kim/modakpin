@@ -242,6 +242,7 @@ export const camps = pgTable("camps", {
   facilities: text("facilities").array().notNull(),              // sbrsCl 분해
   hasPower: boolean("has_power"),                      // facilities에 "전기" 포함 여부
   petAllowed: boolean("pet_allowed"),                  // animalCmgCl 해석
+  petSmallOnly: boolean("pet_small_only").notNull().default(false), // animalCmgCl이 "가능(소형견)"
   winterOpen: boolean("winter_open"),                  // operPdCl에 "겨울" 포함 여부
   suspended: boolean("suspended").notNull(),            // manageSttus가 "휴장"
   thumbnail: text("thumbnail"),
@@ -259,8 +260,8 @@ export const camps = pgTable("camps", {
 ### 4.3 공용 타입 (packages/types)
 
 ```ts
-CampSummary = { id: string, name, lat: number | null, lng: number | null, sido, sigungu, types, hasPower, petAllowed, winterOpen, suspended, thumbnail }
-CampDetail  = CampSummary & { addr, facilities, tel, homepage, intro }
+CampSummary = { id: string, name, lat: number | null, lng: number | null, sido, sigungu, types, facilities, hasPower, petAllowed, petSmallOnly, winterOpen, suspended, thumbnail }
+CampDetail  = CampSummary & { addr, tel, homepage, intro }
 CampFilter  = { power?: boolean; pet?: boolean; winter?: boolean; types?: string[] }
 Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/camps.json
 ```
@@ -403,6 +404,9 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T4-6 모바일 우선 레이아웃**
   - 작업: 360px 기준, 터치 타깃 44px 이상, safe-area 대응
   - 완료 조건: Playwright 360px 뷰포트에서 주요 버튼 크기 44px 이상, 가로 스크롤 없음
+- [x] **T4-7 캠핑장 비교**
+  - 작업: 지도에서 고른 캠핑장을 비교 목록에 담고(휴대폰 3곳, PC 4곳) 표로 나란히 보여 준다. 서로 다른 항목 강조, 똑같은 항목 숨기기, 현재 위치에서 직선거리, 링크 공유(URL에 `compare` 저장), 기기에만 저장되는 캠핑장별 메모. 이를 위해 `petSmallOnly`를 추가하고 `facilities`를 `CampSummary`로 옮긴다
+  - 완료 조건: 비교 행 계산 단위 테스트, Playwright — 담기·비교·같은 항목 숨기기·공유 링크로 열기 통과, `/camps.json` gzip 500KB 이하
 
 ### Phase 5 — SEO, 배포 & 수익화
 
@@ -591,6 +595,8 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-30 | 정적 파일 수 실측: 상세 페이지당 4개, 전체 약 12,600개로 무료 한도(20,000개)의 63%. 캠핑장이 약 4,300곳을 넘으면 점검이 실패한다(90%) |
 | 2026-12-30 | 웹 빌드는 Turborepo 캐시를 끈다. 결과 파일이 4만 개가 넘어 캐시에 넣는 시간(5분 이상)이 빌드(약 70초)보다 길다 |
 | 2026-12-30 | `wrangler deploy`가 출력하는 "Read N files"에는 폴더도 들어간다(약 22,000). 한도에 드는 파일 수는 `check-assets`가 센 값(약 12,600)이다 |
+| 2026-12-30 | 비교 기능(T4-7): 부대시설이 목록에 없으면 "없음"이 아니라 "-"로 쓴다(원본에 없다는 뜻일 뿐이다). 가격 정보는 원본에 없어 메모로 대신한다. 육각형 점수, 동행별 버튼, 출발지 여러 곳은 넣지 않는다 |
+| 2026-12-30 | `/camps.json` 크기 재측정: `facilities`, `petSmallOnly` 추가 후 3,116곳, gzip 188.2KB (상한 500KB) |
 
 ## 11. 착수 전 사람이 할 일
 

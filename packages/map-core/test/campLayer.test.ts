@@ -13,8 +13,10 @@ const camp = (id: string, patch: Partial<CampSummary> = {}): CampSummary => ({
   types: [],
   hasPower: null,
   petAllowed: null,
+  petSmallOnly: false,
   winterOpen: null,
   suspended: false,
+  facilities: [],
   thumbnail: null,
   ...patch,
 });

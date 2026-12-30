@@ -71,6 +71,11 @@ test.each([
   expect(convert({ operPdCl }).winterOpen).toBe(expected);
 });
 
+test("소형견만 되는 곳을 구분한다", () => {
+  expect(convert({ animalCmgCl: "가능(소형견)" }).petSmallOnly).toBe(true);
+  expect(convert({ animalCmgCl: "가능" }).petSmallOnly).toBe(false);
+});
+
 test("휴장을 구분한다", () => {
   expect(convert({ manageSttus: "휴장" }).suspended).toBe(true);
 });

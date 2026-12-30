@@ -10,8 +10,10 @@ export const CampSummary = z.object({
   sido: z.string().nullable(),
   sigungu: z.string().nullable(),
   types: z.array(z.string()),
+  facilities: z.array(z.string()),
   hasPower: z.boolean().nullable(),
   petAllowed: z.boolean().nullable(),
+  petSmallOnly: z.boolean(),
   winterOpen: z.boolean().nullable(),
   suspended: z.boolean(),
   thumbnail: z.string().nullable(),
@@ -20,7 +22,6 @@ export type CampSummary = z.infer<typeof CampSummary>;
 
 export const CampDetail = CampSummary.extend({
   addr: z.string().nullable(),
-  facilities: z.array(z.string()),
   tel: z.string().nullable(),
   homepage: z.string().nullable(),
   intro: z.string().nullable(),

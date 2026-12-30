@@ -6,8 +6,10 @@ import type { CampMap, CircleArea } from "@modakpin/map-core";
 import type { CampFilter, CampSummary } from "@modakpin/types";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { filterToQuery, parseFilter } from "@/lib/filter";
+import { parseCompare, parseFilter, toQuery } from "@/lib/filter";
 import { CampSheet } from "./CampSheet";
+import { CompareBar } from "./CompareBar";
+import { CompareDialog } from "./CompareDialog";
 import { FilterBar } from "./FilterBar";
 import { NearbyList } from "./NearbyList";
 import { SearchBox } from "./SearchBox";
@@ -19,6 +21,8 @@ const sheetInset = () => (window.innerWidth < 640 ? 280 : 0);
 
 const MAP_BUTTON =
   "min-h-11 rounded-md bg-white px-4 font-bold shadow aria-pressed:bg-ember aria-pressed:text-white";
+
+const COMPARE_HASH = "#compare";
 
 type Area = CircleArea & { title: string };
 
@@ -32,10 +36,16 @@ export function CampExplorer() {
   const [area, setArea] = useState<Area | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [notice, setNotice] = useState("");
+  // 공유한 링크와 뒤로 가기로도 비교표가 열리게 주소의 #compare에 남긴다
+  const [comparing, setComparing] = useState(
+    () => typeof window !== "undefined" && window.location.hash === COMPARE_HASH,
+  );
 
-  // 조건은 주소에만 둔다. 주소를 복사하거나 새로 고쳐도 같은 결과가 나온다
+  // 조건과 비교 목록은 주소에만 둔다. 공유하거나, 상세 페이지에 갔다가 뒤로 와도 그대로다
   const searchParams = useSearchParams();
   const filter = useMemo(() => parseFilter(searchParams), [searchParams]);
+  const compareIds = useMemo(() => parseCompare(searchParams), [searchParams]);
+  const compared = compareIds.flatMap((id) => camps?.find((camp) => camp.id === id) ?? []);
   const visible = useMemo(() => camps && filterCamps(camps, filter), [camps, filter]);
 
   // 지도 코드는 브라우저에서만, 따로 받아 온다. 다시 시도하면 지도와 목록을 모두 새로 받는다
@@ -115,8 +125,21 @@ export function CampExplorer() {
     );
   }
 
-  function changeFilter(next: CampFilter) {
-    window.history.replaceState(null, "", filterToQuery(next) || window.location.pathname);
+  function updateUrl(nextFilter: CampFilter, nextCompareIds: string[]) {
+    const query = toQuery(nextFilter, nextCompareIds);
+    window.history.replaceState(null, "", query || window.location.pathname);
+  }
+
+  function showCompare(open: boolean) {
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, "", pathname + search + (open ? COMPARE_HASH : ""));
+    setComparing(open);
+  }
+
+  function toggleCompare(id: string) {
+    // 목록에서 사라진 캠핑장의 id는 이때 함께 버린다
+    const ids = compared.map((camp) => camp.id);
+    updateUrl(filter, ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]);
   }
 
   function retry() {
@@ -127,7 +150,7 @@ export function CampExplorer() {
   return (
     <>
       <SearchBox camps={camps ?? []} onSelect={showOnMap} />
-      <FilterBar filter={filter} onChange={changeFilter} />
+      <FilterBar filter={filter} onChange={(next) => updateUrl(next, compareIds)} />
       <section aria-label="캠핑장 지도" className="relative min-h-96 flex-1">
         <div ref={target} className="absolute inset-0 bg-mist" />
 
@@ -193,11 +216,16 @@ export function CampExplorer() {
           <NearbyList title={area.title} camps={nearby} onSelect={showOnMap} onClose={clearArea} />
         )}
         <CampSheet
+          compare={{ ids: compared.map((camp) => camp.id), onToggle: toggleCompare }}
           camps={selected}
           onSelect={(id) => setSelectedIds([id])}
           onClose={() => setSelectedIds([])}
         />
       </section>
+      <CompareBar camps={compared} onRemove={toggleCompare} onCompare={() => showCompare(true)} />
+      {comparing && compared.length > 1 && (
+        <CompareDialog camps={compared} onClose={() => showCompare(false)} />
+      )}
     </>
   );
 }
