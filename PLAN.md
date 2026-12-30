@@ -266,6 +266,7 @@ export const camps = pgTable("camps", {
 ```ts
 CampSummary = { id: string, name, lat: number | null, lng: number | null, sido, sigungu, types, facilities, hasPower, petAllowed, petSmallOnly, winterOpen, suspended, thumbnail }
 CampDetail  = CampSummary & { addr, tel, homepage, intro }
+Origin      = { code: string, name: string, lat: number, lng: number }  // 출발지. code는 법정동코드 앞 5자리, name은 "경기도 광주시"
 CampFilter  = { power?: boolean; pet?: boolean; winter?: boolean; types?: string[] }
 Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/camps.json
 ```
@@ -483,7 +484,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 > - **총 거리와 시간만 보여 준다.** 지도에 길 선을 그리지 않고, 길 안내도 만들지 않는다. OSRM은 숫자를 미리 계산할 때만 쓴다.
 > - **출발지 이름은 바꿀 수 있다.** 기본값은 "출발지 1", "출발지 2"이고, "민수네"처럼 고칠 수 있다. 지도 핀, 비교표, 공유 링크에 같은 이름이 나온다.
 
-- [ ] **T5B-1 출발지 목록**
+- [x] **T5B-1 출발지 목록**
   - 작업: 전국 시·군·자치구(세종시, 제주시, 서귀포시 포함)의 이름과 시·군·구청 좌표를 `apps/web/public/origins.json`으로 만든다. 좌표는 OpenStreetMap 한국 데이터에서 얻고, 빠진 곳은 저장과 재배포가 허용된 공공데이터로 채운다. **VWorld 지오코더는 결과를 저장할 수 없으므로 쓰지 않는다**(10장). 시도 이름은 캠핑장 데이터와 같은 새 이름을 쓴다. 4.3장에 `Origin` 타입을 추가한다
   - 완료 조건: zod 검증과 단위 테스트 통과 — 개수가 작업 시점의 행정구역 수와 같음, `code` 중복 없음, 좌표가 모두 국내, "경기도 광주시"와 광주광역시의 구가 구분됨. 좌표를 기억으로 채우지 않는다. 출처 URL과 이용 조건은 `docs/research/origins.md`에, 출발지 수는 10장에 기록
 - [ ] **T5B-2 도로 거리 계산**
@@ -658,6 +659,7 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-30 | 비교는 두 가지다(T4-8). 지도에서 고른 곳은 그 자리에서 바로 비교하고, 담은 곳은 비교 창에서 본다. 두 목록은 서로 영향을 주지 않는다 |
 | 2026-12-30 | OSRM 확인: npm `@project-osrm/osrm` 26.10.0은 Node 22.9 이상을 지원하고 미리 빌드한 파일을 내려받는다(릴리스에 Windows x64 있음). Docker는 필요 없다. 기본 자동차 프로필에서 `ferry`를 제외할 수 있다. 실제 설치와 실행은 T5B-2에서 확인한다 |
 | 2026-12-30 | OpenStreetMap 데이터는 ODbL이다. 거리 표가 공유 의무가 있는 "파생 데이터베이스"인지는 해석이 갈리므로, 안전하게 출처를 표시하고 거리 파일도 ODbL로 공개한다. 캠핑장 정보는 별개 데이터라 섞지 않고 파일을 나눈다 |
+| 2026-12-30 | 출발지는 230곳(시·군·자치구 227 + 세종, 제주시, 서귀포시)이고 `/origins.json`은 gzip 약 4KB다. 청사 좌표를 못 찾은 8곳은 바로 옆 지점을 썼다(`docs/research/origins.md`). 캠핑장 데이터의 세종 지역명은 읍·면·동이라 출발지 이름과 다르다 |
 | 2026-12-30 | 정적 파일은 출발지 수(약 230개)만큼 늘어난다. 약 12,800개로 무료 한도의 64% 예상 |
 
 ## 11. 착수 전 사람이 할 일

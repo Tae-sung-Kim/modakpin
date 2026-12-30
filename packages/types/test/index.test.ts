@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { CampDetail, CampFilter, CampSummary, Snapshot } from "../src/index";
+import { CampDetail, CampFilter, CampSummary, Origin, Snapshot } from "../src/index";
 
 const summary: CampSummary = {
   id: "444",
@@ -49,4 +49,13 @@ test("좌표가 없는 캠핑장을 받는다", () => {
 
 test("CampFilter는 빈 조건을 허용한다", () => {
   expect(CampFilter.parse({})).toEqual({});
+});
+
+test.each([
+  ["짧은 코드", { code: "4161" }],
+  ["국내가 아닌 좌표", { lat: 40 }],
+])("Origin은 %s를 거부한다", (_, patch) => {
+  const origin = { code: "41610", name: "경기도 광주시", lat: 37.4293, lng: 127.2551 };
+  expect(Origin.safeParse(origin).success).toBe(true);
+  expect(Origin.safeParse({ ...origin, ...patch }).success).toBe(false);
 });

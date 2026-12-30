@@ -41,3 +41,14 @@ export const Snapshot = z.object({
   camps: z.array(CampDetail),
 });
 export type Snapshot = z.infer<typeof Snapshot>;
+
+/** 출발지로 고를 수 있는 시·군·자치구. 좌표는 청사 위치다. */
+export const Origin = z.object({
+  // 법정동코드 앞 5자리
+  code: z.string().regex(/^\d{5}$/),
+  // "경기도 광주시"처럼 시도까지 쓴다
+  name: z.string().min(1),
+  lat: z.number().min(33).max(39),
+  lng: z.number().min(124).max(132),
+});
+export type Origin = z.infer<typeof Origin>;
