@@ -217,6 +217,16 @@ importers:
         specifier: ^24.0.0
         version: 24.19.5
 
+  packages/camp-data:
+    dependencies:
+      '@modakpin/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      '@modakpin/config':
+        specifier: workspace:*
+        version: link:../config
+
   packages/config: {}
 
   packages/db:

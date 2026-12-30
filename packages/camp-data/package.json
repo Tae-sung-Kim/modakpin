@@ -1,0 +1,17 @@
+{
+  "name": "@modakpin/camp-data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@modakpin/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@modakpin/config": "workspace:*"
+  }
+}

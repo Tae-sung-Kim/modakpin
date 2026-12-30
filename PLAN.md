@@ -358,8 +358,8 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 
 ### Phase 2 — 브라우저 검색 로직
 
-- [ ] **T2-1 packages/camp-data**
-  - 작업: `loadCamps(baseUrl)`(`/camps.json`을 fetch, 실패 시 에러를 던짐. web은 빈 문자열, app은 사이트 주소), `filterCamps(camps, filter)`, `findCampsNear(camps, { lat, lng, radiusKm })`(하버사인 거리, 가까운 순, `distanceKm` 포함), `searchCamps(camps, text)`(이름·시도·시군구 부분 일치). `loadCamps` 외에는 순수 함수. React와 DOM에 의존하지 않는다
+- [x] **T2-1 packages/camp-data**
+  - 작업: `loadCamps(baseUrl)`(`/camps.json`을 fetch, 실패 시 에러를 던짐. web은 빈 문자열, app은 사이트 주소), `filterCamps(camps, filter)`, `findCampsNear(camps, { lat, lng, radiusKm })`(하버사인 거리, 가까운 순, `distanceKm` 포함), `searchCamps(camps, text)`(이름·시도·시군구 부분 일치. 여러 단어는 모두 맞아야 하고, "강원도"·"경남" 같은 옛 이름과 줄임말도 찾는다). `loadCamps` 외에는 순수 함수. React와 DOM에 의존하지 않는다
   - 완료 조건: `pnpm --filter @modakpin/camp-data test` 통과 — 필터 조합, 필터 없음, 반경 경계·정렬, 알려진 두 지점의 거리, 빈 검색어, 로드 실패
 
 ### Phase 3 — 지도 (map-core)
