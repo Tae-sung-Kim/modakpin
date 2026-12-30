@@ -1,14 +1,22 @@
 "use client";
 
 import "ol/ol.css";
-import { filterCamps, loadCamps } from "@modakpin/camp-data";
-import type { CampMap } from "@modakpin/map-core";
+import { filterCamps, findCampsNear, loadCamps } from "@modakpin/camp-data";
+import type { CampMap, CircleArea } from "@modakpin/map-core";
 import type { CampFilter, CampSummary } from "@modakpin/types";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { filterToQuery, parseFilter } from "@/lib/filter";
 import { CampSheet } from "./CampSheet";
 import { FilterBar } from "./FilterBar";
+import { NearbyList } from "./NearbyList";
+
+const MY_LOCATION_RADIUS_KM = 30;
+
+const MAP_BUTTON =
+  "min-h-11 rounded-md bg-white px-4 font-bold shadow aria-pressed:bg-ember aria-pressed:text-white";
+
+type Area = CircleArea & { title: string };
 
 export function CampExplorer() {
   const target = useRef<HTMLDivElement>(null);
@@ -17,6 +25,9 @@ export function CampExplorer() {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [area, setArea] = useState<Area | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const [notice, setNotice] = useState("");
 
   // 조건은 주소에만 둔다. 주소를 복사하거나 새로 고쳐도 같은 결과가 나온다
   const searchParams = useSearchParams();
@@ -54,6 +65,46 @@ export function CampExplorer() {
 
   useEffect(() => map?.onSelectCamp(setSelectedIds), [map]);
   const selected = camps?.filter((camp) => selectedIds.includes(camp.id)) ?? [];
+
+  const nearby = useMemo(() => area && visible && findCampsNear(visible, area), [area, visible]);
+
+  function clearArea() {
+    map?.clearDraw();
+    setDrawing(false);
+    setArea(null);
+    setNotice("");
+    setSelectedIds([]);
+  }
+
+  function drawArea() {
+    clearArea();
+    if (drawing || !map) return;
+    setDrawing(true);
+    map.startCircleDraw((circle) => {
+      setDrawing(false);
+      setArea({ ...circle, title: `반경 ${circle.radiusKm.toFixed(1)}km 안` });
+    });
+  }
+
+  function findNearMe() {
+    clearArea();
+    setNotice("내 위치를 찾는 중이에요");
+    // 위치는 이 브라우저 안에서만 쓰고 서버로 보내지 않는다
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const center = { lat: coords.latitude, lng: coords.longitude };
+        setNotice("");
+        setArea({
+          ...center,
+          radiusKm: MY_LOCATION_RADIUS_KM,
+          title: `내 위치에서 ${MY_LOCATION_RADIUS_KM}km 안`,
+        });
+        map?.flyTo({ ...center, zoom: 10 });
+      },
+      () => setNotice("내 위치를 알 수 없어요. 위치 권한을 허용하거나 반경을 직접 그려 보세요"),
+      { timeout: 10_000, maximumAge: 60_000 },
+    );
+  }
 
   function changeFilter(next: CampFilter) {
     window.history.replaceState(null, "", filterToQuery(next) || window.location.pathname);
@@ -109,6 +160,36 @@ export function CampExplorer() {
           </li>
         </ul>
 
+        {map && camps && (
+          <div className="absolute top-16 right-3 flex flex-col items-end gap-2">
+            <button type="button" onClick={findNearMe} className={MAP_BUTTON}>
+              내 주변
+            </button>
+            <button type="button" aria-pressed={drawing} onClick={drawArea} className={MAP_BUTTON}>
+              {drawing ? "그리기 취소" : "반경 그리기"}
+            </button>
+          </div>
+        )}
+        {(drawing || notice) && (
+          <p
+            role="alert"
+            className="absolute inset-x-4 bottom-24 mx-auto w-fit rounded-lg bg-night px-4 py-2 text-white"
+          >
+            {drawing ? "가운데를 누른 채 끌어서 원을 그려 주세요" : notice}
+          </p>
+        )}
+
+        {area && nearby && selected.length === 0 && (
+          <NearbyList
+            title={area.title}
+            camps={nearby}
+            onSelect={(camp) => {
+              setSelectedIds([camp.id]);
+              map?.flyTo(camp);
+            }}
+            onClose={clearArea}
+          />
+        )}
         <CampSheet
           camps={selected}
           onSelect={(id) => setSelectedIds([id])}

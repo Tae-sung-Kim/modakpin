@@ -393,7 +393,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T4-3 바텀시트 상세**
   - 작업: 마커 선택 시 요약 시트(id가 여러 개면 목록에서 고르게 한다. 휴장이면 "휴장" 표시, 정보가 없으면 10장 문구), "자세히" 링크(`/camp/[id]`, 페이지는 T5-1에서 생성)
   - 완료 조건: Playwright — 마커 클릭 → 시트 표시, 링크 href 확인 (이동 검증은 T5-1 이후)
-- [ ] **T4-4 반경 검색 UI**
+- [x] **T4-4 반경 검색 UI**
   - 작업: "내 위치"(Geolocation), "반경 그리기" → `findCampsNear` → 거리순 리스트
   - 완료 조건: Playwright(geolocation 목킹) 통과
 - [ ] **T4-5 이름·지역 검색**

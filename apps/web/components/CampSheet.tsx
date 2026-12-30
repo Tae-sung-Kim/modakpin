@@ -1,6 +1,7 @@
 import type { CampSummary } from "@modakpin/types";
 import Link from "next/link";
 import { campFacts, campRegion } from "@/lib/campText";
+import { Sheet } from "./Sheet";
 
 function CampSummaryView({ camp }: { camp: CampSummary }) {
   return (
@@ -49,18 +50,7 @@ export function CampSheet({ camps, onSelect, onClose }: Props) {
   const [first] = camps;
   if (!first) return null;
   return (
-    <aside
-      aria-label="선택한 캠핑장"
-      className="absolute inset-x-0 bottom-0 z-10 max-h-[70%] overflow-y-auto rounded-t-2xl bg-white p-4 shadow-[0_-4px_24px_rgb(30_42_74/0.25)] sm:bottom-4 sm:left-4 sm:w-96 sm:rounded-2xl"
-    >
-      <button
-        type="button"
-        aria-label="닫기"
-        onClick={onClose}
-        className="absolute top-2 right-2 size-11 text-2xl leading-none"
-      >
-        ×
-      </button>
+    <Sheet label="선택한 캠핑장" onClose={onClose}>
       {camps.length === 1 ? (
         <CampSummaryView key={first.id} camp={first} />
       ) : (
@@ -81,6 +71,6 @@ export function CampSheet({ camps, onSelect, onClose }: Props) {
           </ul>
         </>
       )}
-    </aside>
+    </Sheet>
   );
 }
