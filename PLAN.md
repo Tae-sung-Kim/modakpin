@@ -445,7 +445,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T5-4 일일 동기화 + 배포 워크플로**
   - 작업: `apps/web/wrangler.jsonc`(5.1 초안을 **현재 Wrangler 문서로 확인 후** 확정)와 `.github/workflows/daily.yml` — `schedule: '0 19 * * *'`(UTC = 04:00 KST) + `workflow_dispatch` + main push 시에도 배포(push 때는 sync만 생략). 순서: 운영 DB 마이그레이션(`db:migrate`, `DATABASE_URL_UNPOOLED`) → sync → export-snapshot → `pnpm --filter @modakpin/web build` → 파일 수 점검(T5-3) → `wrangler deploy`. `concurrency` 그룹을 두어 스케줄과 push 배포가 겹치지 않게 한다. 배포는 별도 Action 없이 워크스페이스에 설치한 `wrangler deploy`를 직접 실행한다. 마이그레이션이나 동기화가 실패하면 배포 중단. 스케줄은 지연·누락될 수 있다(GitHub 안내)
   - 완료 조건: YAML 파싱 성공(node로 확인) + 각 단계 명령이 로컬에서 동작 + `pnpm --filter @modakpin/web exec wrangler deploy --dry-run` 성공. 실제 실행은 Secrets가 필요하므로 T5-5에서 확인
-- [~] **T5-5 첫 배포 + 도메인 연결 (사람 작업)** — 선행: Phase 5B
+- [x] **T5-5 첫 배포 + 도메인 연결 (사람 작업)** — 선행: Phase 5B
   - GitHub Secrets 입력: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DATABASE_URL`·`DATABASE_URL_UNPOOLED`(둘 다 **운영** Neon 브랜치), `GOCAMPING_SERVICE_KEY`
   - workflow_dispatch로 `daily.yml` 수동 실행 → 성공 확인(T5-4 완료 조건의 실제 검증), Cloudflare 대시보드 Workers에 `modakpin` 생성 확인
   - 커스텀 도메인: `wrangler.jsonc`의 `custom_domain` 라우트로 자동 연결되거나, 대시보드 Worker → 설정 → 도메인 → `camp.taesunglab.com` 추가
