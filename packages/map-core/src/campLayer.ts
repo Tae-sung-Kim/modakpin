@@ -20,6 +20,18 @@ const marker = (color: string) =>
 const powerMarker = marker(ORANGE);
 const defaultMarker = marker(NAVY);
 
+/** 고른 핀. 비교표와 같은 번호를 단다. */
+const pickedMarker = (order: number, color: string) =>
+  new Style({
+    image: new CircleStyle({ radius: 14, fill: new Fill({ color }), stroke: white }),
+    text: new Text({
+      text: String(order),
+      font: "bold 15px sans-serif",
+      fill: new Fill({ color: "#fff" }),
+    }),
+    zIndex: 1,
+  });
+
 function clusterMarker(count: number) {
   return new Style({
     image: new CircleStyle({
@@ -40,10 +52,15 @@ export const CLUSTER_DISTANCE = 40;
 // 지도를 움직일 때마다 불리므로 같은 숫자는 다시 만들지 않는다
 const clusterMarkers = new Map<number, Style>();
 
-/** 묶음은 숫자 원, 하나면 핀. 전기가 확인된 캠핑장은 주황, 나머지는 남색. */
-export function campStyle(cluster: FeatureLike) {
+/** 묶음은 숫자 원, 하나면 핀. 전기가 확인된 캠핑장은 주황, 나머지는 남색. 고른 핀은 크고 번호가 있다. */
+export function campStyle(cluster: FeatureLike, picked: string[] = []) {
   const members: Feature[] = cluster.get("features");
-  if (members.length === 1) return members[0]?.get("hasPower") ? powerMarker : defaultMarker;
+  if (members.length === 1) {
+    const hasPower = members[0]?.get("hasPower");
+    const order = picked.indexOf(String(members[0]?.getId())) + 1;
+    if (order) return pickedMarker(order, hasPower ? ORANGE : NAVY);
+    return hasPower ? powerMarker : defaultMarker;
+  }
 
   let style = clusterMarkers.get(members.length);
   if (!style) {
@@ -56,14 +73,20 @@ export function campStyle(cluster: FeatureLike) {
 /** 캠핑장 핀 레이어. 가까운 핀은 하나로 묶는다. */
 export function createCampLayer() {
   const source = new VectorSource<Feature<Point>>();
+  let picked: string[] = [];
   const layer = new VectorLayer({
     source: new Cluster({ source, distance: CLUSTER_DISTANCE }),
-    style: campStyle,
+    style: (cluster) => campStyle(cluster, picked),
   });
 
   return {
     layer,
     source,
+    /** 고른 캠핑장의 핀에 순서대로 번호를 단다. */
+    setPicked(ids: string[]) {
+      picked = ids;
+      layer.changed();
+    },
     /** 지도에 보일 캠핑장을 통째로 바꾼다. 좌표가 없는 캠핑장은 건너뛴다. */
     setCamps(camps: CampSummary[]) {
       const features = camps.flatMap(({ id, lat, lng, hasPower }) => {

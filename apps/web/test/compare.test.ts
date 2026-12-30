@@ -1,7 +1,7 @@
 import type { CampSummary } from "@modakpin/types";
 import { expect, test } from "vitest";
 import sample from "../data/camps.sample.json";
-import { compareRows } from "../lib/compare.ts";
+import { addPick, compareRows } from "../lib/compare.ts";
 
 const base = sample.camps[0] as CampSummary;
 
@@ -25,4 +25,10 @@ test("모두 같은 줄을 알려 주고, 위치를 알면 거리를 넣는다",
   expect(row("전기")?.same).toBe(true);
   expect(row("반려견")?.same).toBe(false);
   expect(row("내 위치에서")?.values).toEqual(["0km", "-"]);
+});
+
+test("고른 목록이 넘치면 먼저 고른 곳부터 빠지고, 같은 곳은 두 번 들어가지 않는다", () => {
+  expect(addPick(["1", "2"], "3", 3)).toEqual(["1", "2", "3"]);
+  expect(addPick(["1", "2", "3"], "4", 3)).toEqual(["2", "3", "4"]);
+  expect(addPick(["1", "2"], "1", 3)).toEqual(["1", "2"]);
 });

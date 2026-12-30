@@ -63,3 +63,13 @@ test("묶음은 개수를, 핀은 전기 여부를 색으로 보여 준다", () 
   expect(campStyle(cluster(true))).not.toBe(campStyle(cluster(null)));
   expect(campStyle(cluster(false))).toBe(campStyle(cluster(null)));
 });
+
+test("고른 핀에는 고른 순서대로 번호를 단다", () => {
+  const cluster = (id: string) => {
+    const member = new Feature({ hasPower: true });
+    member.setId(id);
+    return new Feature({ features: [member] });
+  };
+  expect(campStyle(cluster("b"), ["a", "b"]).getText()?.getText()).toBe("2");
+  expect(campStyle(cluster("c"), ["a", "b"])).toBe(campStyle(cluster("c")));
+});

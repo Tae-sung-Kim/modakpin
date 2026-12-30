@@ -35,3 +35,7 @@ export function compareRows(camps: CampSummary[], origin?: Origin | null) {
     })),
   ].map((row) => ({ ...row, same: new Set(row.values).size === 1 }));
 }
+
+/** 지도에서 고른 목록에 더한다. 이미 있으면 그대로, 넘치면 먼저 고른 곳부터 뺀다. */
+export const addPick = (ids: string[], id: string, limit: number) =>
+  ids.includes(id) ? ids : [...ids, id].slice(-limit);

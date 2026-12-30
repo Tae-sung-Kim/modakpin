@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseCompare, parseFilter, toQuery } from "../lib/filter.ts";
+import { parseCompare, parseFilter, parsePicks, toQuery } from "../lib/filter.ts";
 
 test("조건을 주소로 바꿨다가 다시 읽으면 같다", () => {
   const filter = { power: true, winter: true, types: ["글램핑", "카라반"] };
@@ -24,4 +24,10 @@ test("비교에 담은 캠핑장은 조건과 함께 주소에 남고, 4곳까�
     "3",
     "4",
   ]);
+});
+
+test("지도에서 고른 캠핑장은 담은 캠핑장과 섞이지 않는다", () => {
+  const params = new URLSearchParams(toQuery({}, ["1"], ["3", "2"]));
+  expect(parseCompare(params)).toEqual(["1"]);
+  expect(parsePicks(params)).toEqual(["3", "2"]);
 });

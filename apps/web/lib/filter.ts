@@ -15,16 +15,22 @@ export function parseFilter(params: URLSearchParams): CampFilter {
   return filter;
 }
 
-/** 주소에서 비교에 담은 캠핑장 id를 읽는다. */
-export const parseCompare = (params: URLSearchParams) =>
-  [...new Set(params.getAll("compare"))].slice(0, MAX_COMPARE);
+const readIds = (params: URLSearchParams, key: string) =>
+  [...new Set(params.getAll(key))].slice(0, MAX_COMPARE);
 
-/** 조건과 비교에 담은 캠핑장을 주소에 넣을 문자열로. 둘 다 없으면 빈 문자열. */
-export function toQuery(filter: CampFilter, compareIds: string[] = []) {
+/** 주소에서 비교에 담은 캠핑장 id를 읽는다. */
+export const parseCompare = (params: URLSearchParams) => readIds(params, "compare");
+
+/** 주소에서 지도에서 고른 캠핑장 id를 읽는다. 고른 순서다. */
+export const parsePicks = (params: URLSearchParams) => readIds(params, "pick");
+
+/** 조건, 비교에 담은 캠핑장, 지도에서 고른 캠핑장을 주소에 넣을 문자열로. 모두 없으면 빈 문자열. */
+export function toQuery(filter: CampFilter, compareIds: string[] = [], pickIds: string[] = []) {
   const params = new URLSearchParams();
   for (const flag of FLAGS) if (filter[flag]) params.set(flag, "1");
   for (const type of filter.types ?? []) params.append("type", type);
   for (const id of compareIds) params.append("compare", id);
+  for (const id of pickIds) params.append("pick", id);
   const query = params.toString();
   return query && `?${query}`;
 }

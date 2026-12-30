@@ -6,7 +6,8 @@ import type { CampMap, CircleArea } from "@modakpin/map-core";
 import type { CampFilter, CampSummary } from "@modakpin/types";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { parseCompare, parseFilter, toQuery } from "@/lib/filter";
+import { addPick, compareLimit } from "@/lib/compare";
+import { parseCompare, parseFilter, parsePicks, toQuery } from "@/lib/filter";
 import { CampSheet } from "./CampSheet";
 import { CompareBar } from "./CompareBar";
 import { CompareDialog } from "./CompareDialog";
@@ -26,13 +27,34 @@ const COMPARE_HASH = "#compare";
 
 type Area = CircleArea & { title: string };
 
+type UrlState = { filter: CampFilter; compareIds: string[]; pickIds: string[] };
+
+/** 지금 주소를 읽어 바뀐 것만 고쳐 쓴다. 지도 콜백에서도 옛 값을 쓰지 않는다. */
+function updateUrl(change: (now: UrlState) => Partial<UrlState>) {
+  const params = new URLSearchParams(window.location.search);
+  const now = {
+    filter: parseFilter(params),
+    compareIds: parseCompare(params),
+    pickIds: parsePicks(params),
+  };
+  const { filter, compareIds, pickIds } = { ...now, ...change(now) };
+  const query = toQuery(filter, compareIds, pickIds);
+  window.history.replaceState(null, "", query || window.location.pathname);
+}
+
+const pick = (id: string) =>
+  updateUrl(({ pickIds }) => ({ pickIds: addPick(pickIds, id, compareLimit()) }));
+const unpick = (id: string) =>
+  updateUrl(({ pickIds }) => ({ pickIds: pickIds.filter((other) => other !== id) }));
+const clearPicks = () => updateUrl(() => ({ pickIds: [] }));
+
 export function CampExplorer() {
   const target = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<CampMap | null>(null);
   const [camps, setCamps] = useState<CampSummary[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [overlapIds, setOverlapIds] = useState<string[]>([]);
   const [area, setArea] = useState<Area | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [notice, setNotice] = useState("");
@@ -41,11 +63,13 @@ export function CampExplorer() {
     () => typeof window !== "undefined" && window.location.hash === COMPARE_HASH,
   );
 
-  // 조건과 비교 목록은 주소에만 둔다. 공유하거나, 상세 페이지에 갔다가 뒤로 와도 그대로다
+  // 조건, 비교 목록, 지도에서 고른 곳은 주소에만 둔다. 공유하거나, 상세 페이지에 갔다가 뒤로 와도 그대로다
   const searchParams = useSearchParams();
   const filter = useMemo(() => parseFilter(searchParams), [searchParams]);
   const compareIds = useMemo(() => parseCompare(searchParams), [searchParams]);
   const compared = compareIds.flatMap((id) => camps?.find((camp) => camp.id === id) ?? []);
+  const pickIds = useMemo(() => parsePicks(searchParams), [searchParams]);
+  const picked = pickIds.flatMap((id) => camps?.find((camp) => camp.id === id) ?? []);
   const visible = useMemo(() => camps && filterCamps(camps, filter), [camps, filter]);
 
   // 지도 코드는 브라우저에서만, 따로 받아 온다. 다시 시도하면 지도와 목록을 모두 새로 받는다
@@ -77,13 +101,28 @@ export function CampExplorer() {
     if (map && visible) map.setCamps(visible);
   }, [map, visible]);
 
-  useEffect(() => map?.onSelectCamp(setSelectedIds), [map]);
-  const selected = camps?.filter((camp) => selectedIds.includes(camp.id)) ?? [];
+  useEffect(() => map?.setPicked(pickIds), [map, pickIds]);
+
+  // 고른 핀을 다시 누르면 빠진다
+  useEffect(
+    () =>
+      map?.onSelectCamp((ids) => {
+        const [id, ...others] = ids;
+        setOverlapIds(others.length ? ids : []);
+        if (!id || others.length) return;
+        const picks = parsePicks(new URLSearchParams(window.location.search));
+        if (picks.includes(id)) unpick(id);
+        else pick(id);
+      }),
+    [map],
+  );
+  const overlapping = camps?.filter((camp) => overlapIds.includes(camp.id)) ?? [];
 
   const nearby = useMemo(() => area && visible && findCampsNear(visible, area), [area, visible]);
 
   function showOnMap({ id, lat, lng }: { id: string; lat: number; lng: number }) {
-    setSelectedIds([id]);
+    setOverlapIds([]);
+    pick(id);
     map?.flyTo({ lat, lng, bottomInset: sheetInset() });
   }
 
@@ -92,7 +131,8 @@ export function CampExplorer() {
     setDrawing(false);
     setArea(null);
     setNotice("");
-    setSelectedIds([]);
+    setOverlapIds([]);
+    clearPicks();
   }
 
   function drawArea() {
@@ -125,11 +165,6 @@ export function CampExplorer() {
     );
   }
 
-  function updateUrl(nextFilter: CampFilter, nextCompareIds: string[]) {
-    const query = toQuery(nextFilter, nextCompareIds);
-    window.history.replaceState(null, "", query || window.location.pathname);
-  }
-
   function showCompare(open: boolean) {
     const { pathname, search } = window.location;
     window.history.replaceState(null, "", pathname + search + (open ? COMPARE_HASH : ""));
@@ -139,7 +174,8 @@ export function CampExplorer() {
   function toggleCompare(id: string) {
     // 목록에서 사라진 캠핑장의 id는 이때 함께 버린다
     const ids = compared.map((camp) => camp.id);
-    updateUrl(filter, ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]);
+    const compareIds = ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
+    updateUrl(() => ({ compareIds }));
   }
 
   function retry() {
@@ -150,7 +186,7 @@ export function CampExplorer() {
   return (
     <>
       <SearchBox camps={camps ?? []} onSelect={showOnMap} />
-      <FilterBar filter={filter} onChange={(next) => updateUrl(next, compareIds)} />
+      <FilterBar filter={filter} onChange={(next) => updateUrl(() => ({ filter: next }))} />
       <section aria-label="캠핑장 지도" className="relative min-h-96 flex-1">
         <div ref={target} className="absolute inset-0 bg-mist" />
 
@@ -212,14 +248,19 @@ export function CampExplorer() {
           </p>
         )}
 
-        {area && nearby && selected.length === 0 && (
+        {area && nearby && picked.length === 0 && overlapping.length === 0 && (
           <NearbyList title={area.title} camps={nearby} onSelect={showOnMap} onClose={clearArea} />
         )}
         <CampSheet
           compare={{ ids: compared.map((camp) => camp.id), onToggle: toggleCompare }}
-          camps={selected}
-          onSelect={(id) => setSelectedIds([id])}
-          onClose={() => setSelectedIds([])}
+          picked={picked}
+          overlapping={overlapping}
+          onPick={(id) => {
+            setOverlapIds([]);
+            pick(id);
+          }}
+          onRemove={unpick}
+          onClose={() => (overlapping.length ? setOverlapIds([]) : clearPicks())}
         />
       </section>
       <CompareBar camps={compared} onRemove={toggleCompare} onCompare={() => showCompare(true)} />

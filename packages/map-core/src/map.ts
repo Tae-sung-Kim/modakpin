@@ -36,11 +36,12 @@ export function createMap(
 
   // 핀이 원 위에 오도록 나중에 올린다
   const circleDraw = createCircleDraw(map);
-  const { layer, setCamps } = createCampLayer();
+  const { layer, setCamps, setPicked } = createCampLayer();
   map.addLayer(layer);
 
   return {
     setCamps,
+    setPicked,
     ...circleDraw,
     onSelectCamp: (callback: (ids: string[]) => void) => onSelectCamp(map, layer, callback),
     flyTo: (to: Parameters<typeof flyTo>[1]) => flyTo(map, to),
