@@ -12,7 +12,7 @@ import Style from "ol/style/Style";
 import Text from "ol/style/Text";
 
 const NAVY = "#1e2a4a";
-const ORANGE = "#d9480f";
+const ORANGE = "#c9400c";
 const white = new Stroke({ color: "#fff", width: 2 });
 
 const marker = (color: string) =>

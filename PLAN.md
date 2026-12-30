@@ -381,7 +381,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 
 ### Phase 4 — 웹 화면 (apps/web, 정적 내보내기)
 
-- [ ] **T4-0 Next.js 앱 골격**
+- [x] **T4-0 Next.js 앱 골격**
   - 작업: `apps/web` 생성, `next.config.ts`에 `output: 'export'`, `images.unoptimized: true`, **`trailingSlash: true` 확정**(출력이 `out/<경로>/index.html`이 되어 T5-1·T5-8 완료 조건과 맞고, Cloudflare `html_handling` 기본값과도 맞는다. 절대 URL은 `NEXT_PUBLIC_SITE_URL` 뒤에 `/`를 붙이는 헬퍼 하나로 만들어 sitemap·canonical·OG·JSON-LD가 같이 쓴다. 안 그러면 모든 URL이 307을 한 번 거친다). `create-next-app` 기본값 중 `output: 'export'`와 충돌하는 것(Cache Components, 부분 프리페치 등 실험 옵션)과 ESLint는 끄고 Biome만 쓴다(현재 Next 문서로 확인). `apps/web/data/camps.sample.json` 배치(T1-6 샘플 복사)와 `prebuild`(`data/camps.json`이 없으면 샘플 복사, 이어서 `CampSummary[]`만 뽑아 `public/camps.json` 생성), `public/_headers`(5장) 추가. 0.1 브랜드 기준으로 기본 메타데이터·파비콘 자리·Tailwind 색 토큰(주황/남색) 설정, 푸터에 데이터 출처 표기. 서버 전용 기능 금지 규칙은 CLAUDE.md 규칙 9에 이미 있다(`sitemap.ts`·`robots.ts`는 예외, `export const dynamic = 'force-static'` 필요). 정적 내보내기에서 지도 컴포넌트의 `next/dynamic` `ssr: false`는 Client Component 안에서만 쓸 수 있고, `useSearchParams`(T4-2)는 `Suspense` 안에서만 쓴다. Windows에서 만든 `out/`은 쓰지 말고 배포용 빌드는 Linux CI에서만 한다.
   - 완료 조건: `pnpm --filter @modakpin/web build` 후 `apps/web/out/index.html`, `out/camps.json`, `out/_headers` 존재. `out/camps.json`에 상세 필드(`intro` 등)가 없음
 - [ ] **T4-1 메인 지도 페이지**
@@ -581,7 +581,7 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-17 | 확인한 외부 사실: Workers 정적 파일 Free 20,000 / Paid 100,000, 파일당 25 MiB, Free CPU 10ms, 요청 100,000/일 (developers.cloudflare.com Limits). Neon Free 1GB·100 CU-hours·유휴 5분 일시정지·전송 5GB. 고캠핑 개발계정 약 1,000회/일(비공식 자료, T1-1에서 확인), 캠핑장 약 3,100곳 |
 | 2026-12-24 | **조회 API 제거, 정적 JSON으로 전환** (2026-12-16 "API는 Hono Worker로 분리" 결정을 대체). 이유: 데이터는 하루 한 번만 바뀜, 첫 화면(전국)이 API 최대 2,000건에 걸려 약 1,100곳이 빠짐, 방문자가 꾸준하면 Neon 무료 100 CU-hours를 약 17일에 소진(neon.com 요금 문서 확인). 함께 제거: `apps/worker`, Hono, PostGIS, TanStack Query, `packages/api-client`. Neon은 동기화용으로 유지 |
 | 2026-12-24 | 캠핑장 `id`는 DB 순번 대신 고캠핑 `contentId` (URL·즐겨찾기 유지). 삭제는 받은 건수 = `totalCount`일 때만. 로컬·루프는 개발용 Neon 브랜치만 사용하고 운영 마이그레이션은 `daily.yml`에서 실행 |
-| 2026-12-24 | 미확인: TypeScript 7과 Next.js 빌드의 호환. T4-0에서 확인하고 안 되면 web만 호환 버전으로 고정 |
+| 2026-12-30 | TypeScript 7과 Next.js 16.5 빌드 호환 확인(T4-0). Next.js가 프로젝트의 `tsc`를 직접 쓰므로 버전을 따로 고정하지 않는다 |
 | 2026-12-30 | 휴장 캠핑장(106곳)은 빼지 않고 지도에 두되 시트와 상세 페이지에 "휴장"으로 표시한다 (`suspended` 필드) |
 | 2026-12-30 | `hasPower: false`는 "전기 불가 확인"이 아니라 부대시설 목록에 전기가 없다는 뜻이다(소개글에는 전기를 쓸 수 있다고 적힌 곳도 있음). 화면에는 "전기 불가"로 쓰지 않는다 |
 | 2026-12-30 | **정보 없음 문구: "캠핑장 확인 필요"**. `hasPower`가 `null` 또는 `false`, `petAllowed`·`winterOpen`이 `null`일 때 쓴다 |

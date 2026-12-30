@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme {
+  /* 모닥불 주황, 밤하늘 남색. 지도 핀 색(packages/map-core/src/campLayer.ts)과 같게 둔다 */
+  --color-ember: #c9400c;
+  --color-night: #1e2a4a;
+}

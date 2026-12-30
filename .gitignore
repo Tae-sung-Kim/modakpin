@@ -9,4 +9,6 @@ dist
 .dev.vars
 apps/web/data/camps.json
 apps/web/public/camps.json
+next-env.d.ts
+*.tsbuildinfo
 .token-optimizer/

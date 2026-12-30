@@ -1,0 +1,28 @@
+{
+  "name": "@modakpin/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/prepare-data.ts",
+    "dev": "next dev",
+    "prebuild": "node scripts/prepare-data.ts",
+    "build": "next build",
+    "typecheck": "next typegen && tsc",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@modakpin/types": "workspace:*",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@modakpin/config": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
