@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import sample from "../data/camps.sample.json" with { type: "json" };
 import { expect, test } from "./fixtures.ts";
 
 // 샘플 캠핑장: 444 판앤팜, 7125 네스트, 100236 양평네스트, 102073 코브 노마드(전기 정보 없음), 102169 타임투스테이
@@ -112,4 +113,26 @@ test.describe("휴대폰", () => {
     expect(await listOf(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   });
+});
+
+test("더 펼친 목록에서 캠핑장을 보고 닫으면 보던 자리로 돌아온다", async ({ page }) => {
+  const camps = Array.from({ length: 60 }, (_, i) => ({
+    ...sample.camps[0],
+    id: `${i}`,
+    name: `캠핑장 ${i}`,
+  }));
+  await page.route("**/camps.json", (route) => route.fulfill({ json: camps }));
+  await page.goto("/?from=41610");
+  await page.getByRole("button", { name: "가까운 순" }).click();
+  await listOf(page).getByRole("button", { name: "더 보기" }).click();
+  await listOf(page).getByRole("button", { name: "캠핑장 35", exact: true }).click();
+  await expect(listOf(page)).toBeHidden();
+  await page
+    .getByRole("complementary", { name: "선택한 캠핑장" })
+    .getByRole("button", { name: "닫기" })
+    .click();
+  await expect(listOf(page)).toBeFocused();
+  await expect(
+    listOf(page).getByRole("button", { name: "캠핑장 35", exact: true }),
+  ).toBeInViewport();
 });

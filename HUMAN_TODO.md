@@ -32,9 +32,9 @@
 1. [ ] 구글 서치콘솔 → Sitemaps에 `https://camp.taesunglab.com/sitemap.xml` 제출
 2. [ ] 네이버 서치어드바이저에 `https://camp.taesunglab.com` 등록 → 메타태그 방식의 값을 GitHub Variables `NEXT_PUBLIC_NAVER_SITE_VERIFICATION`에 넣고 다시 배포 → sitemap 제출
 
-## T5-9 방문 통계 켜기 (선택, 배포 뒤)
+## 매일 갱신이 켜져 있는지 확인 (두 달에 한 번)
 
-1. [ ] Cloudflare Web Analytics에서 사이트를 추가하고 토큰을 GitHub Variables `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`에 넣은 뒤 다시 배포
+- [ ] GitHub → Actions → "Daily sync and deploy"가 꺼졌는지 본다. 공개 저장소는 60일 동안 활동이 없으면 GitHub가 예약 실행을 끈다. 꺼졌으면 "Enable workflow"를 누른다. 달력에 반복 일정으로 넣어 둔다.
 
 ## T5-10 광고 (배포 뒤)
 

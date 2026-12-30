@@ -56,3 +56,15 @@ test("확대하면 캠핑장 이름이 나오고, 이름을 눌러도 선택된�
   if (at) await page.mouse.click(at.x, at.y);
   await expect(sheet.getByRole("heading", { name })).toBeVisible();
 });
+
+test("조건에 맞지 않는 캠핑장도 검색해서 고르면 핀이 보인다", async ({ page }) => {
+  // 코브 노마드는 전기 정보가 없다
+  const camp = sample.camps.find(({ id }) => id === "102073");
+  await page.route("**/camps.json", (route) => route.fulfill({ json: [camp] }));
+  await page.goto("/?power=1");
+  await expect(page.getByRole("status")).toHaveText("조건에 맞는 캠핑장이 없어요");
+  expect(await pinPixels(page)).toHaveLength(0);
+  await page.getByRole("searchbox").fill("코브");
+  await page.getByRole("list", { name: "검색 결과" }).getByRole("button").click();
+  await expect.poll(async () => (await pinPixels(page)).length).toBeGreaterThan(100);
+});

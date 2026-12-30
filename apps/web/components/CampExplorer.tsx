@@ -35,7 +35,8 @@ type Area = CircleArea & { title: string };
 function updateUrl(change: (now: UrlState) => Partial<UrlState>) {
   const now = parseUrl(new URLSearchParams(window.location.search));
   const query = toQuery({ ...now, ...change(now) });
-  window.history.replaceState(null, "", query || window.location.pathname);
+  const { pathname, hash } = window.location;
+  window.history.replaceState(null, "", (query || pathname) + hash);
 }
 
 const pick = (id: string) =>
@@ -99,9 +100,14 @@ export function CampExplorer() {
     };
   }, [attempt]);
 
+  // 고른 곳은 조건에 맞지 않아도 핀을 보여 준다
+  const pinned = useMemo(() => {
+    const hidden = camps?.filter((camp) => pickIds.includes(camp.id) && !visible?.includes(camp));
+    return hidden?.length ? [...(visible ?? []), ...hidden] : visible;
+  }, [camps, visible, pickIds]);
   useEffect(() => {
-    if (map && visible) map.setCamps(visible);
-  }, [map, visible]);
+    if (map && pinned) map.setCamps(pinned);
+  }, [map, pinned]);
 
   useEffect(() => map?.setPicked(pickIds), [map, pickIds]);
 
@@ -141,7 +147,8 @@ export function CampExplorer() {
 
   // 캠핑장을 고르면 목록 대신 그 정보를 보여 주고, 닫으면 목록으로 돌아온다
   const listVisible = picked.length === 0 && overlapping.length === 0;
-  const rankVisible = ranking && chosenOrigins.length > 0 && listVisible;
+  const rankOpen = ranking && chosenOrigins.length > 0;
+  const rankVisible = rankOpen && listVisible;
 
   const nearby = useMemo(() => area && visible && findCampsNear(visible, area), [area, visible]);
 
@@ -312,8 +319,9 @@ export function CampExplorer() {
           </p>
         )}
 
-        {rankVisible && visible && (
+        {rankOpen && visible && (
           <RankList
+            hidden={!listVisible}
             camps={visible}
             trip={trip}
             compare={compare}
@@ -321,8 +329,15 @@ export function CampExplorer() {
             onClose={() => setRanking(false)}
           />
         )}
-        {area && nearby && listVisible && (
-          <NearbyList title={area.title} camps={nearby} onSelect={showOnMap} onClose={clearArea} />
+        {area && nearby && (
+          <NearbyList
+            key={`${area.lat},${area.lng},${area.radiusKm}`}
+            hidden={!listVisible}
+            title={area.title}
+            camps={nearby}
+            onSelect={showOnMap}
+            onClose={clearArea}
+          />
         )}
         <CampSheet
           compare={compare}
@@ -344,7 +359,15 @@ export function CampExplorer() {
           chosen={chosenOrigins}
           failed={originsFailed}
           onRetry={() => setOriginsFailed(false)}
-          onAdd={(code) => updateUrl(({ from }) => ({ from: [...from, { code, name: "" }] }))}
+          onAdd={(code) =>
+            updateUrl(({ from }) => ({
+              // 목록에 없는 코드가 자리를 차지하지 않게 이때 버린다
+              from: [
+                ...from.filter((origin) => origins?.some(({ code }) => code === origin.code)),
+                { code, name: "" },
+              ],
+            }))
+          }
           onRename={(code, name) =>
             updateUrl(({ from }) => ({
               from: from.map((origin) => (origin.code === code ? { code, name } : origin)),

@@ -1,3 +1,4 @@
+import TileLayer from "ol/layer/Tile";
 import OSM from "ol/source/OSM";
 import XYZ from "ol/source/XYZ";
 
@@ -11,4 +12,22 @@ export function createBasemapSource(vworldKey?: string) {
     maxZoom: 19,
     attributions: '© <a href="https://www.vworld.kr" target="_blank" rel="noopener">VWorld</a>',
   });
+}
+
+const MAX_FAILURES = 6;
+
+/** 배경지도 레이어. 키가 만료되거나 VWorld가 멈춰 그림을 연달아 못 받으면 OSM으로 바꾼다. */
+export function createBasemapLayer(vworldKey?: string) {
+  const source = createBasemapSource(vworldKey);
+  const layer = new TileLayer({ source });
+  if (source instanceof OSM) return layer;
+  let failures = 0;
+  source.on("tileloadend", () => {
+    failures = 0;
+  });
+  source.on("tileloaderror", () => {
+    failures++;
+    if (failures === MAX_FAILURES) layer.setSource(new OSM());
+  });
+  return layer;
 }

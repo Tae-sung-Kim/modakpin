@@ -6,6 +6,9 @@ import { campRegion, isLocated, type Located } from "@/lib/campText";
 
 const ITEM = "flex min-h-11 w-full flex-col justify-center px-4 py-2 text-left hover:bg-mist";
 
+// 다 그리면 느린 휴대폰에서 글자를 칠 때마다 멈칫한다
+const MAX_RESULTS = 50;
+
 type Props = { camps: CampSummary[]; onSelect: (camp: Located) => void };
 
 export function SearchBox({ camps, onSelect }: Props) {
@@ -29,7 +32,7 @@ export function SearchBox({ camps, onSelect }: Props) {
             <p className="px-4 py-3">찾는 캠핑장이 없어요. 이름 일부나 시·군으로 찾아보세요.</p>
           ) : (
             <ul aria-label="검색 결과" className="divide-y divide-mist">
-              {results.map((camp) => {
+              {results.slice(0, MAX_RESULTS).map((camp) => {
                 const content = (
                   <>
                     <span className="font-bold">{camp.name}</span>
@@ -61,6 +64,12 @@ export function SearchBox({ camps, onSelect }: Props) {
                 );
               })}
             </ul>
+          )}
+          {results.length > MAX_RESULTS && (
+            <p className="border-t border-mist px-4 py-3 text-sm">
+              {results.length.toLocaleString("ko-KR")}곳 중 {MAX_RESULTS}곳만 보여요. 이름이나
+              지역을 더 적어 보세요.
+            </p>
           )}
         </div>
       )}

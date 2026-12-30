@@ -4,6 +4,7 @@
     "dev": { "cache": false, "persistent": true },
     "build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "data/camps.json", "public/road/**"],
       "outputs": [".next/**", "!.next/cache/**", "out/**", "dist/**"]
     },
     "typecheck": { "dependsOn": ["^typecheck"] },

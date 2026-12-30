@@ -25,13 +25,14 @@
 @layer base {
   button {
     transition:
-      scale 120ms ease-out,
+      filter 120ms ease-out,
       background-color 150ms,
       border-color 150ms,
       color 150ms;
   }
   button:active:not(:disabled) {
-    scale: 0.96;
+    /* 크기를 줄이면 가장자리를 눌렀을 때 클릭이 사라진다 */
+    filter: brightness(0.85);
   }
   dialog[open] {
     animation: var(--animate-rise);

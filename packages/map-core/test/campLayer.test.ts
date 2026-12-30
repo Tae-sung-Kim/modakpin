@@ -1,5 +1,7 @@
+// @vitest-environment happy-dom
 import type { CampSummary } from "@modakpin/types";
 import Feature from "ol/Feature";
+import type Style from "ol/style/Style";
 import { expect, test } from "vitest";
 import { campStyle, createCampLayer, nameStyle } from "../src/campLayer";
 
@@ -82,4 +84,19 @@ test("이름은 핀이 하나일 때만 쓰고, 고른 핀이면 더 아래에 �
   const offset = (picked: string[]) => nameStyle(one, picked)?.getText()?.getOffsetY() ?? 0;
   expect(offset(["a"])).toBeGreaterThan(offset([]));
   expect(nameStyle(new Feature({ features: [member, member] }))).toBeUndefined();
+});
+
+test("고르자마자 풀어도 다른 핀의 크기는 그대로다", () => {
+  const { layer, setPicked } = createCampLayer();
+  const scale = (id: string) => {
+    const member = new Feature({ hasPower: true });
+    member.setId(id);
+    const style = layer.getStyleFunction()?.(new Feature({ features: [member] }), 1) as Style;
+    return style.getImage()?.getScale();
+  };
+  setPicked(["a"]);
+  expect(scale("a")).toBeLessThan(1);
+  setPicked([]);
+  scale("a");
+  expect(scale("b")).toBe(1);
 });

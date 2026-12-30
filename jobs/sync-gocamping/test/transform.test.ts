@@ -111,3 +111,13 @@ test.each([
 ])("homepage: %j → %j", (homepage, expected) => {
   expect(convert({ homepage }).homepage).toBe(expected);
 });
+
+test.each(["", "0000-00-00", "없음"])(
+  "수정일이 %j이면 null로 두고 나머지는 살린다",
+  (modifiedtime) => {
+    expect(convert({ modifiedtime, facltNm: "캠핑장" })).toMatchObject({
+      name: "캠핑장",
+      sourceModifiedAt: null,
+    });
+  },
+);

@@ -65,6 +65,12 @@ function parseCoords(raw: RawCamp) {
   return inKorea ? { lat, lng } : { lat: null, lng: null };
 }
 
+/** 원본은 날짜만 준다. 한국 시간 자정으로 본다. 날짜가 이상하면 null. */
+function parseDate(value: string) {
+  const date = new Date(`${value.trim()}T00:00:00+09:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** 원본 한 건을 camps 행으로 바꾼다. */
 export function transform(raw: RawCamp): CampRow {
   const facilities = list(raw.sbrsCl);
@@ -89,7 +95,6 @@ export function transform(raw: RawCamp): CampRow {
     homepage: parseHomepage(raw.homepage),
     intro: text(raw.intro),
     raw,
-    // 원본은 날짜만 준다. 한국 시간 자정으로 본다
-    sourceModifiedAt: new Date(`${raw.modifiedtime}T00:00:00+09:00`),
+    sourceModifiedAt: parseDate(raw.modifiedtime),
   };
 }

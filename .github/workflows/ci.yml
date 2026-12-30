@@ -1,8 +1,10 @@
 name: CI
 
 on:
+  # main은 배포(daily.yml)가 부른다
+  workflow_call:
   push:
-    branches: [develop, main]
+    branches: [develop]
   pull_request:
     branches: [develop, main]
 

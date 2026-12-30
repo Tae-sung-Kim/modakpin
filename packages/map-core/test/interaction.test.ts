@@ -6,10 +6,10 @@ import Point from "ol/geom/Point";
 import Draw, { DrawEvent } from "ol/interaction/Draw";
 import VectorLayer from "ol/layer/Vector";
 import OlMap from "ol/Map";
-import { fromLonLat, toLonLat } from "ol/proj";
+import { fromLonLat } from "ol/proj";
 import View from "ol/View";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { fitToCamps, flyTo } from "../src/camera";
+import { flyTo } from "../src/camera";
 import { createCircleDraw, toCircleArea } from "../src/circleDraw";
 import { createMap } from "../src/map";
 import { onSelectCamp } from "../src/select";
@@ -85,20 +85,6 @@ describe("카메라", () => {
     const [x = 0, y = 0] = fromLonLat([127, 37]);
     const shift = 100 * map.getView().getResolutionForZoom(10);
     expect(animate.mock.calls[0]?.[0]).toMatchObject({ center: [x, y - shift] });
-  });
-
-  test("fitToCamps는 좌표가 있는 캠핑장만 쓰고, 없으면 움직이지 않는다", () => {
-    const fit = vi.spyOn(map.getView(), "fit").mockReturnValue();
-    fitToCamps(map, [{ lat: null, lng: null }]);
-    expect(fit).not.toHaveBeenCalled();
-    fitToCamps(map, [
-      { lat: 37, lng: 127 },
-      { lat: null, lng: null },
-      { lat: 35, lng: 129 },
-    ]);
-    const [minX = 0, minY = 0] = (fit.mock.calls[0]?.[0] ?? []) as number[];
-    expect(toLonLat([minX, minY])[0]).toBeCloseTo(127);
-    expect(toLonLat([minX, minY])[1]).toBeCloseTo(35);
   });
 });
 

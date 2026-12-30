@@ -191,7 +191,6 @@ modakpin/
 | `NEXT_PUBLIC_VWORLD_KEY` | web 빌드, app | GitHub Actions env | `camp.taesunglab.com`으로 발급 |
 | `NEXT_PUBLIC_ADFIT_UNIT_*` | web 빌드 | GitHub Actions env | Phase 5. **하드코딩 금지** |
 | `NEXT_PUBLIC_NAVER_SITE_VERIFICATION` | web 빌드 | GitHub Actions env | 없으면 태그 미출력 |
-| `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` | web 빌드 | GitHub Actions env | Cloudflare Web Analytics. 없으면 미출력 |
 
 > 규칙
 > - `NEXT_PUBLIC_*`는 **빌드 때 HTML/JS에 박힌다.** 값을 바꾸면 재빌드·재배포해야 반영된다.
@@ -430,6 +429,9 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T4-11 화면 움직임**
   - 작업: 정보 창과 비교 창은 아래에서 올라오고, 비교 칸은 서서히 나타나고, 버튼은 누르면 살짝 작아지고, 방금 고른 핀은 커진다. CSS로만 하고 `motion`(옛 framer-motion)은 넣지 않는다. 지도 핀은 canvas라 `map-core`에서 움직인다. 닫힐 때는 바로 사라진다
   - 완료 조건: Playwright — 정보 창이 움직이고, 움직임 줄이기 설정을 켜면 움직이지 않음. 기존 E2E 통과
+- [x] **T4-12 전체 점검에서 나온 문제 고치기**
+  - 작업: 비교 창에서 출발지를 바꿔도 `#compare` 유지, 고른 곳은 조건과 상관없이 핀 표시, 목록으로 돌아오면 펼친 줄과 스크롤 유지, 검색 결과 50곳·반경 목록 20곳씩, 버튼은 크기 대신 밝기 변화, 핀 커지기가 다른 핀에 번지지 않게, 수정일이 이상하면 `null`, VWorld 그림을 연달아 못 받으면 OSM으로 교체, `main` 배포 전에 CI 통과 필수, Turbo가 데이터 파일을 보게, `fitToCamps`와 통계 스크립트 삭제
+  - 완료 조건: 고친 동작마다 테스트. 기존 테스트 통과
 
 ### Phase 5 — SEO, 배포 & 수익화
 
@@ -680,6 +682,8 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-30 | 배포 러너를 `ubuntu-26.04`로 고정한다. OSRM의 Linux 실행 파일이 GLIBC 2.43을 요구해 `ubuntu-latest`(24.04)에서는 실행되지 않는다. 러너 메모리는 공개 저장소 16GB, 비공개 8GB이고 경로 데이터 만들기는 약 5GB를 쓴다. CI의 `road` 작업이 실행 여부를 미리 확인한다 |
 | 2026-12-30 | 덜 먼 순 목록(T5B-6)은 20곳씩 보여 준다. 출발지 여러 곳 중 하나라도 도로 거리를 모르는 캠핑장은 맨 뒤에 둔다. 출발지 창을 닫으면 목록이 열린다. 거리를 처음 보여 주는 화면이라 OpenStreetMap 출처 표기를 여기에도 넣었다 |
 | 2026-12-30 | 공공데이터포털(`apis.data.go.kr`)은 해외 IP 일부의 접속을 막는다. 첫 배포에서 GitHub 러너가 접속 시간 초과로 실패했다. check-host.net으로 15곳을 두 번 재니 결과가 같았다(8곳 성공, 7곳 실패). 같은 러너에서 재시도해도 소용없어 `daily.yml`이 새 러너로 최대 5번 옮겨 가며 받는다. 그래도 자주 실패하면 한국 서버를 거치는 방법을 검토한다 |
+| 2026-12-30 | 방문 통계(T5-9)는 Cloudflare가 운영 사이트에 스크립트를 자동으로 넣는 것을 확인했다. 두 번 세지 않게 우리가 넣던 스크립트와 `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`은 없앴다 |
+| 2026-12-30 | VWorld는 키가 틀려도 HTTP 200으로 XML 오류를 준다. 지도 그림을 연달아 6번 못 읽으면 배경을 OSM으로 바꾼다 |
 | 2026-12-30 | 정적 파일은 출발지 수(약 230개)만큼 늘어난다. 약 12,800개로 무료 한도의 64% 예상 |
 
 ## 11. 착수 전 사람이 할 일

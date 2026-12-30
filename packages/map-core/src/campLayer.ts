@@ -104,7 +104,9 @@ export function createCampLayer() {
     style: (cluster) => {
       const style = campStyle(cluster, picked);
       const [camp, ...others]: Feature[] = cluster.get("features");
-      if (growing && !others.length && camp?.getId() === growing.id) {
+      // 고르지 않은 핀의 그림은 여러 핀이 같이 쓰므로 크기를 바꾸면 안 된다
+      const grows = growing && picked.includes(growing.id) && camp?.getId() === growing.id;
+      if (growing && grows && !others.length) {
         style.getImage()?.setScale(growing.scale);
       }
       return style;

@@ -16,6 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 코드를 올릴 때는 테스트가 통과해야 배포한다
+  ci:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
   # 공공데이터포털은 일부 GitHub 컴퓨터의 접속을 막는다. 같은 컴퓨터에서는 다시 해도 안 되므로
   # 막혀 있으면 다음 job(새 컴퓨터)이 이어받는다. 접속된 뒤의 오류는 그대로 실패로 끝난다
   sync-1:
@@ -85,7 +89,7 @@ jobs:
     steps: *sync-steps
 
   deploy:
-    needs: [sync-1, sync-2, sync-3, sync-4, sync-5]
+    needs: [ci, sync-1, sync-2, sync-3, sync-4, sync-5]
     # push 배포와, 앞에서 이미 받아 건너뛴 job이 있을 때도 실행한다
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-26.04 # osrm 실행 파일이 GLIBC 2.43을 요구한다
@@ -135,7 +139,6 @@ jobs:
           NEXT_PUBLIC_VWORLD_KEY: ${{ vars.NEXT_PUBLIC_VWORLD_KEY }}
           NEXT_PUBLIC_ADFIT_UNIT_CAMP: ${{ vars.NEXT_PUBLIC_ADFIT_UNIT_CAMP }}
           NEXT_PUBLIC_NAVER_SITE_VERIFICATION: ${{ vars.NEXT_PUBLIC_NAVER_SITE_VERIFICATION }}
-          NEXT_PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_ANALYTICS_TOKEN }}
       - name: Check asset limits
         run: pnpm --filter @modakpin/web check-assets
       - name: Deploy

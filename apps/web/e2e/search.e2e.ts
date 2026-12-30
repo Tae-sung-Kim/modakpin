@@ -43,3 +43,12 @@ test("좌표가 없는 캠핑장은 상세 페이지로 보낸다", async ({ pag
     `/camp/${second?.id}/`,
   );
 });
+
+test("결과가 많으면 50곳만 보여 주고 더 적어 달라고 한다", async ({ page }) => {
+  const camps = Array.from({ length: 60 }, (_, i) => ({ ...sample.camps[0], id: `${i}` }));
+  await page.route("**/camps.json", (route) => route.fulfill({ json: camps }));
+  await page.goto("/");
+  await page.getByRole("searchbox").fill("판앤팜");
+  await expect(page.getByRole("list", { name: "검색 결과" }).getByRole("listitem")).toHaveCount(50);
+  await expect(page.getByText("60곳 중 50곳만 보여요")).toBeVisible();
+});

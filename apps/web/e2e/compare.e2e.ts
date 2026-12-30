@@ -150,6 +150,8 @@ test.describe("도로 거리", () => {
     await origin.getByRole("button", { name: "경기도 광주시", exact: true }).click();
     await origin.getByRole("button", { name: "다 골랐어요" }).click();
     await expect(origin).toBeHidden();
+    // 이 주소를 공유하면 받은 사람에게도 비교 창이 열린다
+    await expect(page).toHaveURL(/from=41610#compare$/);
     await expect(dialog.getByRole("row", { name: /^출발지 1/ })).toContainText("80km");
     await expect(dialog.getByRole("row", { name: /^제일 오래/ })).toBeHidden();
     await dialog.getByRole("button", { name: "비교 닫기" }).click();

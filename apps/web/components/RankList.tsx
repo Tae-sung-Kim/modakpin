@@ -1,15 +1,15 @@
 import { type RankedCamp, rankCamps } from "@modakpin/camp-data";
 import type { CampSummary } from "@modakpin/types";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { campRegion, isLocated, type Located } from "@/lib/campText";
 import { type ChosenOrigin, roadText } from "@/lib/origins";
 import type { Trip } from "@/lib/useRoads";
 import { type Compare, CompareToggle } from "./CompareToggle";
 import { RoadCredit, RoadError } from "./RoadInfo";
 import { Sheet } from "./Sheet";
+import { usePaged } from "./usePaged";
 
-const PAGE = 20;
 const NAME = "min-h-11 content-center text-left font-bold underline underline-offset-4";
 
 type RowsProps = {
@@ -20,11 +20,11 @@ type RowsProps = {
 };
 
 function Rows({ ranked, origins, compare, onSelect }: RowsProps) {
-  const [count, setCount] = useState(PAGE);
+  const [shown, more] = usePaged(ranked);
   return (
     <>
       <ol aria-label="추천 순서" className="mt-2 divide-y divide-mist">
-        {ranked.slice(0, count).map(({ camp, roads }) => (
+        {shown.map(({ camp, roads }) => (
           <li key={camp.id} className="py-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -55,15 +55,7 @@ function Rows({ ranked, origins, compare, onSelect }: RowsProps) {
           </li>
         ))}
       </ol>
-      {count < ranked.length && (
-        <button
-          type="button"
-          onClick={() => setCount(count + PAGE)}
-          className="mt-2 min-h-11 w-full rounded-md border-2 border-night font-bold"
-        >
-          더 보기
-        </button>
-      )}
+      {more}
     </>
   );
 }
@@ -72,16 +64,17 @@ type Props = Omit<RowsProps, "ranked" | "origins"> & {
   /** 조건을 통과한 캠핑장 */
   camps: CampSummary[];
   trip: Trip;
+  hidden: boolean;
   onClose: () => void;
 };
 
 /** 고른 출발지에서 가까운 순서로 캠핑장을 보여 준다. */
-export function RankList({ camps, trip, onClose, ...rest }: Props) {
+export function RankList({ camps, trip, hidden, onClose, ...rest }: Props) {
   const { origins, roads, failed, retry } = trip;
   const ranked = useMemo(() => roads && rankCamps(camps, roads), [camps, roads]);
   const several = origins.length > 1;
   return (
-    <Sheet label="가까운 순 목록" onClose={onClose}>
+    <Sheet label="가까운 순 목록" hidden={hidden} onClose={onClose}>
       <h2 className="pr-10 text-lg font-bold">
         {several ? "모두에게 덜 먼 순" : `${origins[0]?.label}에서 가까운 순`}
       </h2>

@@ -1,10 +1,8 @@
-import type { CampSummary } from "@modakpin/types";
-import TileLayer from "ol/layer/Tile";
 import OlMap from "ol/Map";
 import { fromLonLat, transformExtent } from "ol/proj";
 import View from "ol/View";
-import { createBasemapSource } from "./basemap";
-import { fitToCamps, flyTo } from "./camera";
+import { createBasemapLayer } from "./basemap";
+import { flyTo } from "./camera";
 import { createCampLayer } from "./campLayer";
 import { createCircleDraw } from "./circleDraw";
 import { createOriginLayer } from "./originLayer";
@@ -23,7 +21,7 @@ export function createMap(
 ) {
   const map = new OlMap({
     target,
-    layers: [new TileLayer({ source: createBasemapSource(vworldKey) })],
+    layers: [createBasemapLayer(vworldKey)],
     view: new View({
       center: fromLonLat([center.lng, center.lat]),
       zoom,
@@ -51,7 +49,6 @@ export function createMap(
     onSelectCamp: (callback: (ids: string[]) => void) =>
       onSelectCamp(map, [layer, nameLayer], callback),
     flyTo: (to: Parameters<typeof flyTo>[1]) => flyTo(map, to),
-    fitToCamps: (camps: Pick<CampSummary, "lat" | "lng">[]) => fitToCamps(map, camps),
     destroy: () => map.dispose(),
   };
 }

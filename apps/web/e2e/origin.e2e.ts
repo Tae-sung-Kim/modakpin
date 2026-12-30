@@ -46,6 +46,15 @@ test("출발지는 네 곳까지 고른다", async ({ page }) => {
   await expect(dialogOf(page).getByRole("searchbox")).toBeHidden();
 });
 
+test("없는 지역 코드가 섞인 링크에서도 네 곳을 채운다", async ({ page }) => {
+  await page.goto("/?from=99999&from=11110&from=11140&from=11170");
+  await page.getByRole("button", { name: "출발지 3곳" }).click();
+  await add(page, "수원", "경기도 수원시");
+  await expect(
+    dialogOf(page).getByRole("list", { name: "고른 출발지" }).getByRole("listitem"),
+  ).toHaveCount(4);
+});
+
 test("내 위치는 가장 가까운 시·군·구로 바꿔 넣는다", async ({ page, context }) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: 37.5, longitude: 127.49 });
