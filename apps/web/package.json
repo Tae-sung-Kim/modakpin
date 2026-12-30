@@ -10,7 +10,8 @@
     "build": "next build",
     "typecheck": "next typegen && tsc",
     "test": "vitest run --passWithNoTests",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "check-assets": "node scripts/check-assets.ts"
   },
   "dependencies": {
     "@modakpin/camp-data": "workspace:*",

@@ -25,5 +25,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter @modakpin/web check-assets
       - run: pnpm --filter @modakpin/web exec playwright install --with-deps chromium
       - run: pnpm --filter @modakpin/web e2e
