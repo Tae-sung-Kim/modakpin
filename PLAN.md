@@ -236,8 +236,8 @@ export const camps = pgTable("camps", {
   sido: text("sido"),
   sigungu: text("sigungu"),
   addr: text("addr"),
-  lat: doublePrecision("lat").notNull(),
-  lng: doublePrecision("lng").notNull(),
+  lat: doublePrecision("lat"),                         // 원본에 좌표가 없으면 lat, lng 둘 다 null
+  lng: doublePrecision("lng"),
   types: text("types").array().notNull(),                        // induty 분해
   facilities: text("facilities").array().notNull(),              // sbrsCl 분해
   hasPower: boolean("has_power"),                      // facilities에 "전기" 포함 여부
@@ -259,7 +259,7 @@ export const camps = pgTable("camps", {
 ### 4.3 공용 타입 (packages/types)
 
 ```ts
-CampSummary = { id: string, name, lat, lng, sido, sigungu, types, hasPower, petAllowed, winterOpen, suspended, thumbnail }
+CampSummary = { id: string, name, lat: number | null, lng: number | null, sido, sigungu, types, hasPower, petAllowed, winterOpen, suspended, thumbnail }
 CampDetail  = CampSummary & { addr, facilities, tel, homepage, intro }
 CampFilter  = { power?: boolean; pet?: boolean; winter?: boolean; types?: string[] }
 Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/camps.json
@@ -341,7 +341,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 작업: 4.2장 스키마, drizzle.config, 첫 마이그레이션, `client.ts`(`@neondatabase/serverless` HTTP 드라이버 + drizzle, `DATABASE_URL`을 인자로 받음 — `process.env` 직접 접근 금지). 마이그레이션은 `DATABASE_URL_UNPOOLED`로 실행하고, 로컬은 개발용 Neon 브랜치에만 적용한다(3장). Neon 무료는 5분 유휴 후 일시정지(첫 요청 지연), 프로젝트당 1GB·100 CU-hours·전송 5GB — `raw` jsonb 보관은 약 3,100행이라 문제없다
   - 완료 조건: `pnpm --filter @modakpin/db db:migrate` 성공, `camps` 테이블과 텍스트 기본 키(`id`) 확인
 - [x] **T1-4 transform (순수 함수)**
-  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0) 제외, `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생. 4.1장 실제 값에 맞춘다: 원본이 빈 값이면 파생 필드는 `null`(정보 없음), `가능(소형견)`은 반려동물 가능, `types`에는 유형 5종만 남김, `sido`는 새 이름으로 통일(강원도 → 강원특별자치도, 전라북도 → 전북특별자치도), `suspended`는 `manageSttus`가 `휴장`인지. `homepage`는 http(s) 링크로 쓸 수 있는 주소만 남긴다(원본에 "네이버카페" 같은 글자나 `https:\\/\\/` 형태가 섞여 있음)
+  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0)은 `null`(T1-7에서 변경), `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생. 4.1장 실제 값에 맞춘다: 원본이 빈 값이면 파생 필드는 `null`(정보 없음), `가능(소형견)`은 반려동물 가능, `types`에는 유형 5종만 남김, `sido`는 새 이름으로 통일(강원도 → 강원특별자치도, 전라북도 → 전북특별자치도), `suspended`는 `manageSttus`가 `휴장`인지. `homepage`는 http(s) 링크로 쓸 수 있는 주소만 남긴다(원본에 "네이버카페" 같은 글자나 `https:\\/\\/` 형태가 섞여 있음)
   - 완료 조건: fixture 기반 Vitest 통과 (파생 필드 케이스 각 1개 이상)
 - [x] **T1-5 fetch + upsert + 실행 진입점**
   - 작업: 전 페이지 순회(페이지당 1000건, 실패 시 3회 재시도 + 지수 백오프, 그래도 실패하면 job 실패), `id` 기준 upsert(배치 500), **API 응답에 없는 캠핑장은 삭제**(폐업·정보 삭제 반영). 결과 로그(총건수/신규/갱신/삭제/스킵)
@@ -352,10 +352,9 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T1-6 빌드용 스냅샷 내보내기**
   - 작업: `packages/db`에 `listAllCamps(db)`(`raw` 제외)를 만들고, `jobs/export-snapshot`이 이를 쿼리 1번으로 읽어 `Snapshot` 형태(4.3장, `id`·`lat`·`lng` 포함)로 저장(zod 검증). 출력 경로는 인자로 받는다(기본 `apps/web/data/camps.json`). `camps.sample.json`은 T1-1 fixture를 T1-4 transform에 넣고 행→`CampDetail`로 바꿔 `jobs/export-snapshot/test/fixtures/camps.sample.json`에 만든다. 저장할 때 `CampSummary[]`로 줄인 목록의 gzip 크기를 함께 출력한다(5장 상한 500KB). **`apps/web`은 아직 없으므로 건드리지 않는다. web의 `prebuild`(없으면 샘플 복사)와 샘플 배치는 T4-0에서 한다.**
   - 완료 조건: `test:db` 통과(DB 있을 때 스냅샷의 camps 수 = DB 행 수, skip 0건), 샘플 스냅샷이 zod 검증을 통과하는 단위 테스트, 실제 데이터의 gzip 크기를 10장에 기록(500KB를 넘으면 `BLOCKED.md`)
-- [~] **T1-7 좌표 없는 캠핑장을 주소로 찾기 (VWorld 키 대기)**
-  - 사람: VWorld 키 발급(11장), VWorld 주소→좌표(지오코더) API 약관에서 **결과를 DB에 저장해도 되는지** 확인. 둘 다 되면 `[ ]`로 바꾼다. 저장이 안 되면 다른 방법을 다시 정한다
-  - 작업: 동기화 때 `mapX`/`mapY`가 빈 캠핑장(2026-12-30 기준 8곳)의 주소로 좌표를 구해 저장한다. 주소는 `addr1`, 비어 있으면 `addr2`(8곳 중 5곳이 `addr2`에만 있음). 못 찾거나 API가 실패하면 지금처럼 스킵하고 동기화는 계속한다. 서버용 키 이름은 이때 정해 3장과 `.env.example`에 추가한다
-  - 완료 조건: 단위 테스트(`addr1` 사용 / `addr2` 대체 / 못 찾으면 스킵 / API 실패해도 계속) 통과, 로컬 동기화에서 스킵 건수 감소
+- [x] **T1-7 좌표 없는 캠핑장도 저장**
+  - 작업: `lat`/`lng`를 `null` 허용으로 바꾸고, 좌표가 없는 캠핑장(2026-12-30 기준 8곳)도 저장·내보낸다. 주소는 `addr1`, 비어 있으면 `addr2`. 지도와 반경 검색에서는 빠지고, 이름·지역 검색과 상세 페이지에는 나온다
+  - 완료 조건: 단위 테스트 통과, 로컬 동기화 후 DB 행 수 = `totalCount`, 스냅샷 건수도 같음
 
 ### Phase 2 — 브라우저 검색 로직
 
@@ -369,7 +368,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 작업: `createMap(target, { center, zoom })`, VWorld WMTS(키 없으면 OSM 폴백), 초기 중심 = 대한민국 전체
   - 완료 조건: 단위 테스트(키 유무에 따른 소스 선택) 통과
 - [ ] **T3-2 campLayer (클러스터)**
-  - 작업: `setCamps(CampSummary[])`, Cluster 소스(distance 40px), 클러스터 원+숫자 스타일, 단일 마커(전기 가능 여부로 색 구분)
+  - 작업: `setCamps(CampSummary[])`, Cluster 소스(distance 40px), 클러스터 원+숫자 스타일, 단일 마커(전기 가능 여부로 색 구분). 좌표가 `null`인 캠핑장은 건너뛴다
   - 완료 조건: 단위 테스트 — 피처 개수, 좌표 변환(EPSG:4326 → 3857)
 - [ ] **T3-3 이벤트 API**
   - 작업: `onSelectCamp(cb(id))`, 클러스터 클릭 시 확대, `flyTo`, `fitToCamps`
@@ -398,7 +397,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 작업: "내 위치"(Geolocation), "반경 그리기" → `findCampsNear` → 거리순 리스트
   - 완료 조건: Playwright(geolocation 목킹) 통과
 - [ ] **T4-5 이름·지역 검색**
-  - 작업: 이미 받은 목록에서 `searchCamps`로 캠핑장 이름·지역을 찾고, 선택하면 지도 이동. 추가 파일이나 요청 없음
+  - 작업: 이미 받은 목록에서 `searchCamps`로 캠핑장 이름·지역을 찾고, 선택하면 지도 이동(좌표가 `null`이면 상세 페이지로 이동). 추가 파일이나 요청 없음
   - 완료 조건: Playwright — 이름 일부 입력 시 결과 표시, 선택하면 해당 위치로 지도 이동
 - [ ] **T4-6 모바일 우선 레이아웃**
   - 작업: 360px 기준, 터치 타깃 44px 이상, safe-area 대응
@@ -407,7 +406,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 ### Phase 5 — SEO, 배포 & 수익화
 
 - [ ] **T5-1 상세 페이지 정적 생성**
-  - 작업: `/camp/[id]` — `generateStaticParams`로 스냅샷(`data/camps.json`)의 전 캠핑장 생성, `dynamicParams = false`, 메타데이터(title/description/OG, 0.1 표기 규칙), JSON-LD(`Campground`), 데이터 출처 표기, 휴장이면 "휴장" 표시, 정보가 없으면 10장 문구, 정적 미니맵(지연 로드)
+  - 작업: `/camp/[id]` — `generateStaticParams`로 스냅샷(`data/camps.json`)의 전 캠핑장 생성, `dynamicParams = false`, 메타데이터(title/description/OG, 0.1 표기 규칙), JSON-LD(`Campground`), 데이터 출처 표기, 휴장이면 "휴장" 표시, 정보가 없으면 10장 문구, 정적 미니맵(지연 로드). 좌표가 `null`이면 미니맵과 JSON-LD `geo` 대신 주소와 네이버·카카오 지도 검색 링크를 보여 준다
   - 완료 조건: 빌드 결과 `out/camp/<id>/index.html`에 title·JSON-LD 포함
 - [ ] **T5-2 지역 페이지 + sitemap + robots**
   - 작업: `/region/[sido]` 정적 생성, `sitemap.ts`(전 캠핑장 + 지역), `robots.ts` — 모두 스냅샷에서 읽음
@@ -586,7 +585,7 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-30 | 휴장 캠핑장(106곳)은 빼지 않고 지도에 두되 시트와 상세 페이지에 "휴장"으로 표시한다 (`suspended` 필드) |
 | 2026-12-30 | `hasPower: false`는 "전기 불가 확인"이 아니라 부대시설 목록에 전기가 없다는 뜻이다(소개글에는 전기를 쓸 수 있다고 적힌 곳도 있음). 화면에는 "전기 불가"로 쓰지 않는다 |
 | 2026-12-30 | **정보 없음 문구: "캠핑장 확인 필요"**. `hasPower`가 `null` 또는 `false`, `petAllowed`·`winterOpen`이 `null`일 때 쓴다 |
-| 2026-12-30 | 좌표 없는 캠핑장(8곳)은 주소로 좌표를 찾아 지도에 올린다 (T1-7) |
+| 2026-12-30 | 좌표 없는 캠핑장(8곳)은 주소와 외부 지도 링크만 보여 준다 (T1-7). VWorld 지오코더는 결과를 저장장치나 DB에 저장할 수 없어(공식 API 2.0 문서) 쓰지 않는다 |
 | 2026-12-30 | `/camps.json` 크기 실측: 3,108곳, gzip 175.7KB (상한 500KB) |
 
 ## 11. 착수 전 사람이 할 일

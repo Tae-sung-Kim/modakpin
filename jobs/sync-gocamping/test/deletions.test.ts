@@ -21,9 +21,3 @@ test.each([
   const plan = planDeletions({ receivedIds: ids(count), totalCount: count, dbIds: ids(100) });
   expect(plan.ids).toHaveLength(deleted);
 });
-
-test("좌표가 없어 저장하지 않은 캠핑장도 응답에 있으면 지우지 않는다", () => {
-  const receivedIds = [...ids(9), "no-coords"];
-  const plan = planDeletions({ receivedIds, totalCount: 10, dbIds: receivedIds });
-  expect(plan).toEqual({ ids: [], skipped: null });
-});

@@ -42,6 +42,10 @@ test.each([
   expect(CampDetail.safeParse({ ...detail, ...patch }).success).toBe(false);
 });
 
+test("좌표가 없는 캠핑장을 받는다", () => {
+  expect(CampDetail.safeParse({ ...detail, lat: null, lng: null }).success).toBe(true);
+});
+
 test("CampFilter는 빈 조건을 허용한다", () => {
   expect(CampFilter.parse({})).toEqual({});
 });

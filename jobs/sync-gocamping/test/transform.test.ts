@@ -8,7 +8,7 @@ const convert = (patch: Partial<Record<string, string>>) =>
   transform({ ...base, ...patch } as RawCamp);
 
 test("샘플의 모든 캠핑장을 변환한다", () => {
-  expect(items.map(transform).filter(Boolean)).toHaveLength(items.length);
+  expect(items.map(transform)).toHaveLength(items.length);
 });
 
 test("원본 한 건을 camps 행으로 바꾼다", () => {
@@ -36,8 +36,14 @@ test.each([
   ["(0,0)", { mapX: "0", mapY: "0" }],
   ["숫자가 아닌 좌표", { mapX: "abc" }],
   ["경도와 위도가 뒤바뀜", { mapX: "36.18", mapY: "126.72" }],
-])("지도에 찍을 수 없으면 null: %s", (_name, patch) => {
-  expect(convert(patch)).toBeNull();
+])("지도에 찍을 수 없으면 좌표만 비운다: %s", (_name, patch) => {
+  expect(convert(patch)).toMatchObject({ id: "444", lat: null, lng: null });
+});
+
+test("addr1이 비면 addr2를 주소로 쓴다", () => {
+  expect(convert({ addr1: "", addr2: "대전 유성구 세동 432-1" }).addr).toBe(
+    "대전 유성구 세동 432-1",
+  );
 });
 
 test.each([
@@ -45,7 +51,7 @@ test.each([
   ["온수", false],
   ["", null],
 ])("hasPower: %j → %j", (sbrsCl, expected) => {
-  expect(convert({ sbrsCl })?.hasPower).toBe(expected);
+  expect(convert({ sbrsCl }).hasPower).toBe(expected);
 });
 
 test.each([
@@ -54,7 +60,7 @@ test.each([
   ["불가능", false],
   ["", null],
 ])("petAllowed: %j → %j", (animalCmgCl, expected) => {
-  expect(convert({ animalCmgCl })?.petAllowed).toBe(expected);
+  expect(convert({ animalCmgCl }).petAllowed).toBe(expected);
 });
 
 test.each([
@@ -62,15 +68,15 @@ test.each([
   ["봄,여름,가을", false],
   ["", null],
 ])("winterOpen: %j → %j", (operPdCl, expected) => {
-  expect(convert({ operPdCl })?.winterOpen).toBe(expected);
+  expect(convert({ operPdCl }).winterOpen).toBe(expected);
 });
 
 test("휴장을 구분한다", () => {
-  expect(convert({ manageSttus: "휴장" })?.suspended).toBe(true);
+  expect(convert({ manageSttus: "휴장" }).suspended).toBe(true);
 });
 
 test("types에는 캠핑장 유형만 남긴다", () => {
-  expect(convert({ induty: "글램핑,침대,TV,에어컨" })?.types).toEqual(["글램핑"]);
+  expect(convert({ induty: "글램핑,침대,TV,에어컨" }).types).toEqual(["글램핑"]);
 });
 
 test.each([
@@ -79,7 +85,7 @@ test.each([
   ["경기도", "경기도"],
   ["", null],
 ])("sido: %j → %j", (doNm, expected) => {
-  expect(convert({ doNm })?.sido).toBe(expected);
+  expect(convert({ doNm }).sido).toBe(expected);
 });
 
 test("앞뒤 공백을 없애고 빈 값은 null로 둔다", () => {
@@ -98,5 +104,5 @@ test.each([
   ["javascript:alert(1)", null],
   ["", null],
 ])("homepage: %j → %j", (homepage, expected) => {
-  expect(convert({ homepage })?.homepage).toBe(expected);
+  expect(convert({ homepage }).homepage).toBe(expected);
 });

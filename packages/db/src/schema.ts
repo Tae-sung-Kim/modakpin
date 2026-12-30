@@ -6,8 +6,8 @@ export const camps = pgTable("camps", {
   sido: text("sido"),
   sigungu: text("sigungu"),
   addr: text("addr"),
-  lat: doublePrecision("lat").notNull(),
-  lng: doublePrecision("lng").notNull(),
+  lat: doublePrecision("lat"),
+  lng: doublePrecision("lng"),
   types: text("types").array().notNull(), // induty 분해
   facilities: text("facilities").array().notNull(), // sbrsCl 분해
   hasPower: boolean("has_power"), // facilities에 "전기" 포함 여부

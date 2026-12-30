@@ -8,6 +8,13 @@
       "when": 1798595948994,
       "tag": "0000_camps",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798596824691,
+      "tag": "0001_nullable_coords",
+      "breakpoints": true
     }
   ]
 }

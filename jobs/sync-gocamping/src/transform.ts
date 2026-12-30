@@ -9,6 +9,7 @@ export type RawCamp = Record<
   | "doNm"
   | "sigunguNm"
   | "addr1"
+  | "addr2"
   | "induty"
   | "sbrsCl"
   | "animalCmgCl"
@@ -56,12 +57,16 @@ function parseHomepage(value: string) {
   return url?.hostname.includes(".") ? url.href : null;
 }
 
-/** 원본 한 건을 camps 행으로 바꾼다. 국내 좌표가 없으면 지도에 찍을 수 없어 null. */
-export function transform(raw: RawCamp): CampRow | null {
+/** 국내 좌표가 아니면 지도에 찍을 수 없어 둘 다 null. */
+function parseCoords(raw: RawCamp) {
   const lat = Number(raw.mapY);
   const lng = Number(raw.mapX);
-  if (!(lat > 32 && lat < 39 && lng > 124 && lng < 132)) return null;
+  const inKorea = lat > 32 && lat < 39 && lng > 124 && lng < 132;
+  return inKorea ? { lat, lng } : { lat: null, lng: null };
+}
 
+/** 원본 한 건을 camps 행으로 바꾼다. */
+export function transform(raw: RawCamp): CampRow {
   const facilities = list(raw.sbrsCl);
   const sido = text(raw.doNm);
   return {
@@ -69,9 +74,9 @@ export function transform(raw: RawCamp): CampRow | null {
     name: raw.facltNm.trim(),
     sido: sido && (RENAMED_SIDO[sido] ?? sido),
     sigungu: text(raw.sigunguNm),
-    addr: text(raw.addr1),
-    lat,
-    lng,
+    // addr1이 비고 addr2에만 주소가 있는 곳이 있다
+    addr: text(raw.addr1) ?? text(raw.addr2),
+    ...parseCoords(raw),
     types: list(raw.induty).filter((type) => CAMP_TYPES.has(type)),
     facilities,
     hasPower: includes(facilities, "전기"),

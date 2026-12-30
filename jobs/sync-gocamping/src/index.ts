@@ -12,7 +12,7 @@ function requireEnv(name: string) {
 
 const db = createDb(requireEnv("DATABASE_URL"));
 const { items, totalCount } = await fetchAllCamps(requireEnv("GOCAMPING_SERVICE_KEY"));
-const rows = items.map(transform).filter((row) => row !== null);
+const rows = items.map(transform);
 
 const dbIds = await listCampIds(db);
 const deletions = planDeletions({
@@ -28,5 +28,5 @@ if (deletions.skipped) console.warn(`삭제를 건너뜀: ${deletions.skipped}`)
 const existing = new Set(dbIds);
 const updated = rows.filter((row) => existing.has(row.id)).length;
 console.log(
-  `총 ${totalCount} / 신규 ${rows.length - updated} / 갱신 ${updated} / 삭제 ${deletions.ids.length} / 좌표 없어 스킵 ${items.length - rows.length}`,
+  `총 ${totalCount} / 신규 ${rows.length - updated} / 갱신 ${updated} / 삭제 ${deletions.ids.length} / 좌표 없음 ${rows.filter((row) => row.lat === null).length}`,
 );

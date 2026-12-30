@@ -12,9 +12,7 @@ if (!url && process.env.npm_lifecycle_event === "test:db") {
 
 // 실제 캠핑장 행을 건드리지 않게 따로 쓰는 id
 const items: RawCamp[] = sample.response.body.items.item;
-const rows = items
-  .map((item) => transform({ ...item, contentId: `test-${item.contentId}` }))
-  .filter((row) => row !== null);
+const rows = items.map((item) => transform({ ...item, contentId: `test-${item.contentId}` }));
 const testIds = rows.map((row) => row.id).sort();
 
 describe.skipIf(!url)("camps 저장", () => {

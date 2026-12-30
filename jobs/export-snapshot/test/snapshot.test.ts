@@ -21,7 +21,7 @@ test("원본과 동기화용 필드는 내보내지 않는다", () => {
 
 test("캠핑장이 없거나 값이 잘못되면 에러를 던진다", () => {
   expect(() => createSnapshot([], new Date())).toThrow("0건");
-  expect(() => createSnapshot([{ ...rows[0], lat: null }], new Date())).toThrow();
+  expect(() => createSnapshot([{ ...rows[0], name: "" }], new Date())).toThrow();
 });
 
 test("요약 목록의 gzip 크기를 잰다", () => {

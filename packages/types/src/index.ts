@@ -4,8 +4,9 @@ import { z } from "zod";
 export const CampSummary = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
+  // 원본에 좌표가 없으면 lat, lng 둘 다 null. 지도에는 못 찍고 주소만 보여 준다
+  lat: z.number().min(-90).max(90).nullable(),
+  lng: z.number().min(-180).max(180).nullable(),
   sido: z.string().nullable(),
   sigungu: z.string().nullable(),
   types: z.array(z.string()),
