@@ -1,15 +1,16 @@
 import type { CampSummary } from "@modakpin/types";
 import Link from "next/link";
+import { useState } from "react";
 import { campFacts, campRegion } from "@/lib/campText";
 import type { Trip } from "@/lib/useRoads";
 import { type Compare, CompareToggle } from "./CompareToggle";
-import { PickCompare } from "./PickCompare";
+import { PickCompare, PickNumber } from "./PickCompare";
 import { Sheet } from "./Sheet";
 
 function CampSummaryView({ camp, compare }: { camp: CampSummary; compare: Compare }) {
   return (
     <>
-      <h2 className="pr-10 text-lg font-bold">{camp.name}</h2>
+      <h2 className="pr-10 text-lg font-bold max-sm:pr-24">{camp.name}</h2>
       <p>{campRegion(camp)}</p>
       {camp.suspended && (
         <p className="mt-1 w-fit rounded bg-night px-2 py-0.5 text-sm font-bold text-white">휴장</p>
@@ -60,11 +61,16 @@ type Props = {
 export function CampSheet(props: Props) {
   const { picked, overlapping, onPick, onRemove, onClose, compare, trip } = props;
   const [first] = picked;
+  // 휴대폰에서만 접는다. 접은 채로 핀을 더 고를 수 있다
+  const [folded, setFolded] = useState(false);
   if (overlapping.length === 0 && !first) return null;
   return (
     <Sheet
       label="선택한 캠핑장"
-      onClose={onClose}
+      onClose={() => {
+        setFolded(false);
+        onClose();
+      }}
       wide={overlapping.length === 0 && picked.length > 1}
     >
       {overlapping.length > 0 ? (
@@ -86,15 +92,39 @@ export function CampSheet(props: Props) {
             ))}
           </ul>
         </>
-      ) : picked.length > 1 ? (
-        <PickCompare camps={picked} trip={trip} compare={compare} onRemove={onRemove} />
       ) : (
-        first && (
-          <>
-            <CampSummaryView key={first.id} camp={first} compare={compare} />
-            <p className="mt-3 text-sm">지도에서 다른 핀을 누르면 여기서 바로 비교해요.</p>
-          </>
-        )
+        <>
+          <button
+            type="button"
+            aria-expanded={!folded}
+            onClick={() => setFolded(!folded)}
+            className={`absolute top-2 right-14 min-h-11 px-2 text-right text-sm font-bold underline underline-offset-4 sm:hidden ${folded ? "left-0" : ""}`}
+          >
+            {folded ? "펼치기" : "접기"}
+          </button>
+          {folded && (
+            <div className="-my-2 flex min-h-11 items-center gap-1.5 pr-24 sm:hidden">
+              {picked.map((camp, index) => (
+                <PickNumber key={camp.id} camp={camp} order={index + 1} />
+              ))}
+              <p className="truncate font-bold">
+                {picked.length > 1 ? `고른 ${picked.length}곳 비교` : first?.name}
+              </p>
+            </div>
+          )}
+          <div className={folded ? "max-sm:hidden" : ""}>
+            {picked.length > 1 ? (
+              <PickCompare camps={picked} trip={trip} compare={compare} onRemove={onRemove} />
+            ) : (
+              first && (
+                <>
+                  <CampSummaryView key={first.id} camp={first} compare={compare} />
+                  <p className="mt-3 text-sm">지도에서 다른 핀을 누르면 여기서 바로 비교해요.</p>
+                </>
+              )
+            )}
+          </div>
+        </>
       )}
     </Sheet>
   );

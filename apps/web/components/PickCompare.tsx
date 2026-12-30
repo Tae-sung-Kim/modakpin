@@ -1,10 +1,22 @@
 import type { CampSummary } from "@modakpin/types";
 import { useState } from "react";
-import { compareLimit, compareRows } from "@/lib/compare";
+import { compareLimit, compareRows, MAX_COMPARE } from "@/lib/compare";
 import type { Trip } from "@/lib/useRoads";
 import { CompareTable } from "./CompareTable";
 import { type Compare, CompareToggle } from "./CompareToggle";
 import { RoadError, RoadNote } from "./RoadInfo";
+
+/** 지도 핀과 같은 색과 번호 */
+export function PickNumber({ camp, order }: { camp: CampSummary; order: number }) {
+  return (
+    <span
+      aria-hidden
+      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-sm text-white ${camp.hasPower ? "bg-ember" : "bg-night"}`}
+    >
+      {order}
+    </span>
+  );
+}
 
 type Props = {
   camps: CampSummary[];
@@ -15,12 +27,14 @@ type Props = {
 
 /** 지도에서 고른 캠핑장을 지도 위에서 바로 비교한다. 담은 목록과는 따로다. */
 export function PickCompare({ camps, trip, compare, onRemove }: Props) {
-  const [hideSame, setHideSame] = useState(false);
+  // 휴대폰은 자리가 좁아 다른 점부터 보여 준다
+  const [hideSame, setHideSame] = useState(() => compareLimit() < MAX_COMPARE);
   const { origins, roads, failed, retry } = trip;
   const rows = compareRows(camps, failed ? [] : origins, roads);
+  const shown = hideSame ? rows.filter((row) => !row.same) : rows;
   return (
     <>
-      <div className="flex items-center gap-3 pr-10">
+      <div className="flex items-center gap-3 pr-10 max-sm:pr-24">
         <h2 className="text-lg font-bold">고른 {camps.length}곳 비교</h2>
         <button
           type="button"
@@ -35,15 +49,10 @@ export function PickCompare({ camps, trip, compare, onRemove }: Props) {
       <CompareTable
         compact
         camps={camps}
-        rows={hideSame ? rows.filter((row) => !row.same) : rows}
+        rows={shown}
         above={(camp, index) => (
           <div className="flex items-center justify-between">
-            <span
-              aria-hidden
-              className={`flex size-6 items-center justify-center rounded-full text-sm text-white ${camp.hasPower ? "bg-ember" : "bg-night"}`}
-            >
-              {index + 1}
-            </span>
+            <PickNumber camp={camp} order={index + 1} />
             <button
               type="button"
               aria-label={`${camp.name} 선택 풀기`}
@@ -64,6 +73,9 @@ export function PickCompare({ camps, trip, compare, onRemove }: Props) {
           ))}
         </tr>
       </CompareTable>
+      {shown.length === 0 && (
+        <p className="mt-2 font-bold">다른 점이 없어요. "다른 점만"을 끄면 모두 보여요.</p>
+      )}
       <RoadNote origins={origins} />
       <p className="mt-2 text-sm">
         핀을 누르면 더해지고, {compareLimit()}곳이 넘으면 먼저 고른 곳부터 빠져요. "-"는 고캠핑에

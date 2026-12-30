@@ -202,6 +202,26 @@ test.describe("휴대폰", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   });
 
+  test("비교표를 접으면 한 줄만 남고, 접은 채로 더 고를 수 있다", async ({ page }) => {
+    await page.goto("/?pick=444&pick=7125");
+    const sheet = page.getByRole("complementary", { name: "선택한 캠핑장" });
+    // 다른 점부터 보여 준다
+    await expect(sheet.getByRole("row", { name: /^반려견/ })).toBeVisible();
+    await expect(sheet.getByRole("row", { name: /^유형/ })).toBeHidden();
+    await sheet.getByRole("button", { name: "다른 점만" }).click();
+    await expect(sheet.getByRole("row", { name: /^유형/ })).toBeVisible();
+
+    await sheet.getByRole("button", { name: "접기" }).click();
+    await expect(sheet.getByRole("table")).toBeHidden();
+    expect((await sheet.boundingBox())?.height).toBeLessThan(80);
+    await page.getByRole("searchbox").fill(d ?? "");
+    await page.getByRole("list", { name: "검색 결과" }).getByRole("button").click();
+    await expect(sheet.getByRole("paragraph").filter({ hasText: "고른 3곳 비교" })).toBeVisible();
+    await expect(sheet.getByRole("table")).toBeHidden();
+    await sheet.getByRole("button", { name: "펼치기" }).click();
+    await expect(sheet.getByRole("columnheader")).toHaveCount(3);
+  });
+
   test("세 곳까지 담고, 빼면 다시 담을 수 있다", async ({ page }) => {
     await page.goto("/");
     for (const name of [a, b, c]) await addToCompare(page, name);
