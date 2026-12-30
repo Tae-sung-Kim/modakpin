@@ -1,7 +1,7 @@
 export const SITE_NAME = "모닥핀";
-export const SITE_TITLE = "모닥핀 - 조건에 딱 맞는 캠핑장 지도";
+export const SITE_TITLE = "모닥핀 - 나란히 비교하는 캠핑장 지도";
 export const SITE_DESCRIPTION =
-  "전국 캠핑장을 지도에서 한눈에. 전기 사용, 반려견 동반, 겨울 운영 같은 조건으로 나에게 맞는 캠핑장을 빠르게 찾아보세요.";
+  "전국 캠핑장의 위치와 시설을 지도에서 보고, 마음에 드는 곳을 나란히 비교해 보세요. 예약은 캠핑장 홈페이지나 네이버로 이어 드려요.";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 

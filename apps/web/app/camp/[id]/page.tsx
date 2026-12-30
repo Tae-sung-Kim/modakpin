@@ -75,6 +75,10 @@ export default async function CampPage({ params }: PageProps<"/camp/[id]">) {
   const { lat, lng } = camp;
   // 좌표가 없는 곳도 지도 앱에서 찾을 수 있게 주소로 검색한다
   const place = encodeURIComponent(camp.addr ?? camp.name);
+  // 이름이 같은 캠핑장이 있어 시군구를 붙인다
+  const reservation = encodeURIComponent(
+    [camp.sigungu, camp.name, "예약"].filter(Boolean).join(" "),
+  );
 
   return (
     <>
@@ -117,7 +121,7 @@ export default async function CampPage({ params }: PageProps<"/camp/[id]">) {
         )}
 
         <section className="mt-8">
-          <h2 className="text-lg font-bold">위치와 연락처</h2>
+          <h2 className="text-lg font-bold">위치</h2>
           <p className="mt-2 mb-3">
             {camp.addr ?? "등록된 주소가 없어요. 캠핑장에 확인해 주세요."}
           </p>
@@ -140,9 +144,24 @@ export default async function CampPage({ params }: PageProps<"/camp/[id]">) {
               카카오맵에서 보기
             </a>
           </p>
+        </section>
+
+        <section className="mt-8">
+          <h2 className="text-lg font-bold">예약·문의</h2>
+          <p className="mt-1">
+            모닥핀에서는 예약을 받지 않아요. 요금과 빈자리는 캠핑장에 확인해 주세요.
+          </p>
           <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2">
             <Contact {...camp} />
           </dl>
+          <a
+            href={`https://search.naver.com/search.naver?query=${reservation}`}
+            target="_blank"
+            rel="noopener"
+            className={LINK}
+          >
+            네이버에서 예약 찾기
+          </a>
         </section>
 
         <GearLinks links={GEAR_LINKS} />
