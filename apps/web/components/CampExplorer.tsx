@@ -7,6 +7,7 @@ import type { CampFilter, CampSummary } from "@modakpin/types";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { filterToQuery, parseFilter } from "@/lib/filter";
+import { CampSheet } from "./CampSheet";
 import { FilterBar } from "./FilterBar";
 
 export function CampExplorer() {
@@ -15,6 +16,7 @@ export function CampExplorer() {
   const [camps, setCamps] = useState<CampSummary[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   // 조건은 주소에만 둔다. 주소를 복사하거나 새로 고쳐도 같은 결과가 나온다
   const searchParams = useSearchParams();
@@ -49,6 +51,9 @@ export function CampExplorer() {
   useEffect(() => {
     if (map && visible) map.setCamps(visible);
   }, [map, visible]);
+
+  useEffect(() => map?.onSelectCamp(setSelectedIds), [map]);
+  const selected = camps?.filter((camp) => selectedIds.includes(camp.id)) ?? [];
 
   function changeFilter(next: CampFilter) {
     window.history.replaceState(null, "", filterToQuery(next) || window.location.pathname);
@@ -103,6 +108,12 @@ export function CampExplorer() {
             전기는 캠핑장 확인 필요
           </li>
         </ul>
+
+        <CampSheet
+          camps={selected}
+          onSelect={(id) => setSelectedIds([id])}
+          onClose={() => setSelectedIds([])}
+        />
       </section>
     </>
   );
