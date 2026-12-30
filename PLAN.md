@@ -238,11 +238,12 @@ export const camps = pgTable("camps", {
   addr: text("addr"),
   lat: doublePrecision("lat").notNull(),
   lng: doublePrecision("lng").notNull(),
-  types: text("types").array(),                        // induty 분해
-  facilities: text("facilities").array(),              // sbrsCl 분해
+  types: text("types").array().notNull(),                        // induty 분해
+  facilities: text("facilities").array().notNull(),              // sbrsCl 분해
   hasPower: boolean("has_power"),                      // facilities에 "전기" 포함 여부
   petAllowed: boolean("pet_allowed"),                  // animalCmgCl 해석
   winterOpen: boolean("winter_open"),                  // operPdCl에 "겨울" 포함 여부
+  suspended: boolean("suspended").notNull(),            // manageSttus가 "휴장"
   thumbnail: text("thumbnail"),
   tel: text("tel"),
   homepage: text("homepage"),
@@ -258,7 +259,7 @@ export const camps = pgTable("camps", {
 ### 4.3 공용 타입 (packages/types)
 
 ```ts
-CampSummary = { id: string, name, lat, lng, sido, sigungu, types, hasPower, petAllowed, winterOpen, thumbnail }
+CampSummary = { id: string, name, lat, lng, sido, sigungu, types, hasPower, petAllowed, winterOpen, suspended, thumbnail }
 CampDetail  = CampSummary & { addr, facilities, tel, homepage, intro }
 CampFilter  = { power?: boolean; pet?: boolean; winter?: boolean; types?: string[] }
 Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/camps.json
@@ -333,14 +334,14 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T1-1 고캠핑 응답 샘플 확보**
   - 작업: `basedList` 1페이지(numOfRows=10)를 호출해 `jobs/sync-gocamping/test/fixtures/basedList.sample.json`으로 저장. **응답을 그대로 저장한다. 손으로 쓰거나 기억으로 채우면 안 된다.** 4.1장 필드 표를 실제 값으로 검증·수정. 함께 확인: `numOfRows` 최대값(T1-5는 1000을 가정), 전체 `totalCount`, 개발계정 일일 호출 한도(공개 자료상 오퍼레이션당 1,000회/일).
   - 완료 조건: fixture 파일 존재, `response.header.resultCode`가 성공 코드, `totalCount > 0`, PLAN.md 4.1 갱신(`numOfRows` 최대값 기록)
-- [ ] **T1-2 packages/types**
+- [x] **T1-2 packages/types**
   - 작업: 4.3장 타입을 zod 스키마로 정의하고 export
   - 완료 조건: `pnpm --filter @modakpin/types test` 통과
 - [ ] **T1-3 packages/db 스키마 + 마이그레이션 + 클라이언트**
   - 작업: 4.2장 스키마, drizzle.config, 첫 마이그레이션, `client.ts`(`@neondatabase/serverless` HTTP 드라이버 + drizzle, `DATABASE_URL`을 인자로 받음 — `process.env` 직접 접근 금지). 마이그레이션은 `DATABASE_URL_UNPOOLED`로 실행하고, 로컬은 개발용 Neon 브랜치에만 적용한다(3장). Neon 무료는 5분 유휴 후 일시정지(첫 요청 지연), 프로젝트당 1GB·100 CU-hours·전송 5GB — `raw` jsonb 보관은 약 3,100행이라 문제없다
   - 완료 조건: `pnpm --filter @modakpin/db db:migrate` 성공, `camps` 테이블과 텍스트 기본 키(`id`) 확인
 - [ ] **T1-4 transform (순수 함수)**
-  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0) 제외, `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생. 4.1장 실제 값에 맞춘다: 원본이 빈 값이면 파생 필드는 `null`(정보 없음), `가능(소형견)`은 반려동물 가능, `types`에는 유형 5종만 남김, `sido`는 새 이름으로 통일(강원도 → 강원특별자치도, 전라북도 → 전북특별자치도)
+  - 작업: 원본 item → camps 행. `mapX/mapY` 숫자 변환, 좌표 누락·(0,0) 제외, `sbrsCl`/`induty` 쉼표 분해, `hasPower`/`petAllowed`/`winterOpen` 파생. 4.1장 실제 값에 맞춘다: 원본이 빈 값이면 파생 필드는 `null`(정보 없음), `가능(소형견)`은 반려동물 가능, `types`에는 유형 5종만 남김, `sido`는 새 이름으로 통일(강원도 → 강원특별자치도, 전라북도 → 전북특별자치도), `suspended`는 `manageSttus`가 `휴장`인지
   - 완료 조건: fixture 기반 Vitest 통과 (파생 필드 케이스 각 1개 이상)
 - [ ] **T1-5 fetch + upsert + 실행 진입점**
   - 작업: 전 페이지 순회(페이지당 1000건, 실패 시 3회 재시도 + 지수 백오프, 그래도 실패하면 job 실패), `id` 기준 upsert(배치 500), **API 응답에 없는 캠핑장은 삭제**(폐업·정보 삭제 반영). 결과 로그(총건수/신규/갱신/삭제/스킵)
@@ -387,7 +388,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 작업: 전기/반려견/동계/유형 필터(`filterCamps`), 상태를 쿼리스트링에 반영, 결과 개수 표시
   - 완료 조건: Playwright — 필터 클릭 시 URL과 결과 개수 변경, 그 URL로 다시 열면 같은 결과
 - [ ] **T4-3 바텀시트 상세**
-  - 작업: 마커 선택 시 요약 시트, "자세히" 링크(`/camp/[id]`, 페이지는 T5-1에서 생성)
+  - 작업: 마커 선택 시 요약 시트(휴장이면 "휴장" 표시), "자세히" 링크(`/camp/[id]`, 페이지는 T5-1에서 생성)
   - 완료 조건: Playwright — 마커 클릭 → 시트 표시, 링크 href 확인 (이동 검증은 T5-1 이후)
 - [ ] **T4-4 반경 검색 UI**
   - 작업: "내 위치"(Geolocation), "반경 그리기" → `findCampsNear` → 거리순 리스트
@@ -402,7 +403,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 ### Phase 5 — SEO, 배포 & 수익화
 
 - [ ] **T5-1 상세 페이지 정적 생성**
-  - 작업: `/camp/[id]` — `generateStaticParams`로 스냅샷(`data/camps.json`)의 전 캠핑장 생성, `dynamicParams = false`, 메타데이터(title/description/OG, 0.1 표기 규칙), JSON-LD(`Campground`), 데이터 출처 표기, 정적 미니맵(지연 로드)
+  - 작업: `/camp/[id]` — `generateStaticParams`로 스냅샷(`data/camps.json`)의 전 캠핑장 생성, `dynamicParams = false`, 메타데이터(title/description/OG, 0.1 표기 규칙), JSON-LD(`Campground`), 데이터 출처 표기, 휴장이면 "휴장" 표시, 정적 미니맵(지연 로드)
   - 완료 조건: 빌드 결과 `out/camp/<id>/index.html`에 title·JSON-LD 포함
 - [ ] **T5-2 지역 페이지 + sitemap + robots**
   - 작업: `/region/[sido]` 정적 생성, `sitemap.ts`(전 캠핑장 + 지역), `robots.ts` — 모두 스냅샷에서 읽음
@@ -578,6 +579,7 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-24 | **조회 API 제거, 정적 JSON으로 전환** (2026-12-16 "API는 Hono Worker로 분리" 결정을 대체). 이유: 데이터는 하루 한 번만 바뀜, 첫 화면(전국)이 API 최대 2,000건에 걸려 약 1,100곳이 빠짐, 방문자가 꾸준하면 Neon 무료 100 CU-hours를 약 17일에 소진(neon.com 요금 문서 확인). 함께 제거: `apps/worker`, Hono, PostGIS, TanStack Query, `packages/api-client`. Neon은 동기화용으로 유지 |
 | 2026-12-24 | 캠핑장 `id`는 DB 순번 대신 고캠핑 `contentId` (URL·즐겨찾기 유지). 삭제는 받은 건수 = `totalCount`일 때만. 로컬·루프는 개발용 Neon 브랜치만 사용하고 운영 마이그레이션은 `daily.yml`에서 실행 |
 | 2026-12-24 | 미확인: TypeScript 7과 Next.js 빌드의 호환. T4-0에서 확인하고 안 되면 web만 호환 버전으로 고정 |
+| 2026-12-30 | 휴장 캠핑장(106곳)은 빼지 않고 지도에 두되 시트와 상세 페이지에 "휴장"으로 표시한다 (`suspended` 필드) |
 
 ## 11. 착수 전 사람이 할 일
 

@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+// null = 원본에 정보 없음. false와 다르다.
+export const CampSummary = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  sido: z.string().nullable(),
+  sigungu: z.string().nullable(),
+  types: z.array(z.string()),
+  hasPower: z.boolean().nullable(),
+  petAllowed: z.boolean().nullable(),
+  winterOpen: z.boolean().nullable(),
+  suspended: z.boolean(),
+  thumbnail: z.string().nullable(),
+});
+export type CampSummary = z.infer<typeof CampSummary>;
+
+export const CampDetail = CampSummary.extend({
+  addr: z.string().nullable(),
+  facilities: z.array(z.string()),
+  tel: z.string().nullable(),
+  homepage: z.string().nullable(),
+  intro: z.string().nullable(),
+});
+export type CampDetail = z.infer<typeof CampDetail>;
+
+export const CampFilter = z.object({
+  power: z.boolean().optional(),
+  pet: z.boolean().optional(),
+  winter: z.boolean().optional(),
+  types: z.array(z.string()).optional(),
+});
+export type CampFilter = z.infer<typeof CampFilter>;
+
+export const Snapshot = z.object({
+  generatedAt: z.iso.datetime(),
+  camps: z.array(CampDetail),
+});
+export type Snapshot = z.infer<typeof Snapshot>;
