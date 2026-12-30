@@ -36,14 +36,14 @@ describe("onSelectCamp", () => {
 
   test("핀을 누르면 id를 넘긴다", () => {
     const callback = vi.fn();
-    onSelectCamp(map, layer, callback);
+    onSelectCamp(map, [layer], callback);
     click(pin("444", 127, 37));
     expect(callback).toHaveBeenCalledWith(["444"]);
   });
 
   test("빈 곳을 누르면 아무 일도 없다", () => {
     const callback = vi.fn();
-    onSelectCamp(map, layer, callback);
+    onSelectCamp(map, [layer], callback);
     click();
     expect(callback).not.toHaveBeenCalled();
   });
@@ -51,7 +51,7 @@ describe("onSelectCamp", () => {
   test("묶음을 누르면 고르지 않고 확대한다", () => {
     const callback = vi.fn();
     const fit = vi.spyOn(map.getView(), "fit").mockReturnValue();
-    onSelectCamp(map, layer, callback);
+    onSelectCamp(map, [layer], callback);
     click(pin("1", 127, 37), pin("2", 127.1, 37));
     expect(fit).toHaveBeenCalledOnce();
     expect(callback).not.toHaveBeenCalled();
@@ -59,14 +59,14 @@ describe("onSelectCamp", () => {
 
   test("같은 자리의 캠핑장은 모두 넘긴다", () => {
     const callback = vi.fn();
-    onSelectCamp(map, layer, callback);
+    onSelectCamp(map, [layer], callback);
     click(pin("1", 127, 37), pin("2", 127, 37));
     expect(callback).toHaveBeenCalledWith(["1", "2"]);
   });
 
   test("돌려받은 함수를 부르면 더 듣지 않는다", () => {
     const callback = vi.fn();
-    onSelectCamp(map, layer, callback)();
+    onSelectCamp(map, [layer], callback)();
     click(pin("1", 127, 37));
     expect(callback).not.toHaveBeenCalled();
   });

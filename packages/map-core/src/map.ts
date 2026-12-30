@@ -37,7 +37,8 @@ export function createMap(
 
   // 핀이 원 위에 오도록 나중에 올린다
   const circleDraw = createCircleDraw(map);
-  const { layer, setCamps, setPicked } = createCampLayer();
+  const { layer, nameLayer, setCamps, setPicked } = createCampLayer();
+  map.addLayer(nameLayer);
   map.addLayer(layer);
   const { layer: originLayer, setOrigins } = createOriginLayer();
   map.addLayer(originLayer);
@@ -47,7 +48,8 @@ export function createMap(
     setPicked,
     setOrigins,
     ...circleDraw,
-    onSelectCamp: (callback: (ids: string[]) => void) => onSelectCamp(map, layer, callback),
+    onSelectCamp: (callback: (ids: string[]) => void) =>
+      onSelectCamp(map, [layer, nameLayer], callback),
     flyTo: (to: Parameters<typeof flyTo>[1]) => flyTo(map, to),
     fitToCamps: (camps: Pick<CampSummary, "lat" | "lng">[]) => fitToCamps(map, camps),
     destroy: () => map.dispose(),

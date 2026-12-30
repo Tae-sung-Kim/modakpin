@@ -70,28 +70,63 @@ export function campStyle(cluster: FeatureLike, picked: string[] = []) {
   return style;
 }
 
+/** 이 확대 정도(시·군 하나가 화면에 차는 정도)부터 이름을 보여 준다. */
+export const NAME_ZOOM = 10;
+
+/** 핀 아래에 쓰는 이름. 묶음에는 쓰지 않는다. */
+export function nameStyle(cluster: FeatureLike, picked: string[] = []) {
+  const [camp, ...others]: Feature[] = cluster.get("features");
+  if (!camp || others.length) return;
+  return new Style({
+    text: new Text({
+      text: camp.get("name"),
+      textBaseline: "top",
+      // 고른 핀은 더 크다
+      offsetY: picked.includes(String(camp.getId())) ? 18 : 12,
+      font: "bold 13px sans-serif",
+      fill: new Fill({ color: "#111a33" }),
+      stroke: new Stroke({ color: "#fff", width: 4 }),
+    }),
+  });
+}
+
 /** 캠핑장 핀 레이어. 가까운 핀은 하나로 묶는다. */
 export function createCampLayer() {
   const source = new VectorSource<Feature<Point>>();
   let picked: string[] = [];
+  const clusters = new Cluster({ source, distance: CLUSTER_DISTANCE });
   const layer = new VectorLayer({
-    source: new Cluster({ source, distance: CLUSTER_DISTANCE }),
+    source: clusters,
     style: (cluster) => campStyle(cluster, picked),
+  });
+  // 겹치는 이름은 하나만 보인다. 핀까지 숨지 않게 층을 나눈다
+  const nameLayer = new VectorLayer({
+    source: clusters,
+    style: (cluster) => nameStyle(cluster, picked),
+    declutter: true,
+    // minZoom은 그 값을 넘어야 보인다
+    minZoom: NAME_ZOOM - 0.01,
   });
 
   return {
     layer,
+    nameLayer,
     source,
     /** 고른 캠핑장의 핀에 순서대로 번호를 단다. */
     setPicked(ids: string[]) {
       picked = ids;
       layer.changed();
+      nameLayer.changed();
     },
     /** 지도에 보일 캠핑장을 통째로 바꾼다. 좌표가 없는 캠핑장은 건너뛴다. */
     setCamps(camps: CampSummary[]) {
-      const features = camps.flatMap(({ id, lat, lng, hasPower }) => {
+      const features = camps.flatMap(({ id, name, lat, lng, hasPower }) => {
         if (lat === null || lng === null) return [];
-        const feature = new Feature({ geometry: new Point(fromLonLat([lng, lat])), hasPower });
+        const feature = new Feature({
+          geometry: new Point(fromLonLat([lng, lat])),
+          name,
+          hasPower,
+        });
         feature.setId(id);
         return [feature];
       });

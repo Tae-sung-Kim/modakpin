@@ -8,13 +8,13 @@ import { fitExtent } from "./camera";
 import { CLUSTER_DISTANCE } from "./campLayer";
 
 /**
- * 핀을 누르면 캠핑장 id를 알려 준다. 묶음을 누르면 확대한다.
+ * 핀이나 이름을 누르면 캠핑장 id를 알려 준다. 묶음을 누르면 확대한다.
  * 같은 자리에 있어 끝까지 확대해도 풀리지 않는 묶음은 id를 모두 넘긴다.
  */
-export function onSelectCamp(map: OlMap, layer: BaseLayer, callback: (ids: string[]) => void) {
+export function onSelectCamp(map: OlMap, layers: BaseLayer[], callback: (ids: string[]) => void) {
   const key = map.on("click", ({ pixel }) => {
     const cluster = map.forEachFeatureAtPixel(pixel, (feature) => feature, {
-      layerFilter: (candidate) => candidate === layer,
+      layerFilter: (candidate) => layers.includes(candidate),
       hitTolerance: 6,
     });
     if (!cluster) return;

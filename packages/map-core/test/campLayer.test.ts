@@ -1,7 +1,7 @@
 import type { CampSummary } from "@modakpin/types";
 import Feature from "ol/Feature";
 import { expect, test } from "vitest";
-import { campStyle, createCampLayer } from "../src/campLayer";
+import { campStyle, createCampLayer, nameStyle } from "../src/campLayer";
 
 const camp = (id: string, patch: Partial<CampSummary> = {}): CampSummary => ({
   id,
@@ -72,4 +72,14 @@ test("고른 핀에는 고른 순서대로 번호를 단다", () => {
   };
   expect(campStyle(cluster("b"), ["a", "b"]).getText()?.getText()).toBe("2");
   expect(campStyle(cluster("c"), ["a", "b"])).toBe(campStyle(cluster("c")));
+});
+
+test("이름은 핀이 하나일 때만 쓰고, 고른 핀이면 더 아래에 쓴다", () => {
+  const member = new Feature({ name: "별빛캠핑장" });
+  member.setId("a");
+  const one = new Feature({ features: [member] });
+  expect(nameStyle(one)?.getText()?.getText()).toBe("별빛캠핑장");
+  const offset = (picked: string[]) => nameStyle(one, picked)?.getText()?.getOffsetY() ?? 0;
+  expect(offset(["a"])).toBeGreaterThan(offset([]));
+  expect(nameStyle(new Feature({ features: [member, member] }))).toBeUndefined();
 });
