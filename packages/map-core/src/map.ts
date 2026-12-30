@@ -1,8 +1,13 @@
+import type { CampSummary } from "@modakpin/types";
 import TileLayer from "ol/layer/Tile";
 import OlMap from "ol/Map";
 import { fromLonLat, transformExtent } from "ol/proj";
 import View from "ol/View";
 import { createBasemapSource } from "./basemap";
+import { fitToCamps, flyTo } from "./camera";
+import { createCampLayer } from "./campLayer";
+import { createCircleDraw } from "./circleDraw";
+import { onSelectCamp } from "./select";
 
 type Options = {
   center?: { lat: number; lng: number };
@@ -10,12 +15,12 @@ type Options = {
   vworldKey?: string;
 };
 
-/** target에 지도를 그린다. 기본 화면은 대한민국 전체다. */
+/** target에 지도를 그린다. 기본 화면은 대한민국 전체다. 다 쓰면 destroy를 부른다. */
 export function createMap(
   target: HTMLElement,
   { center = { lat: 36.2, lng: 127.8 }, zoom = 7, vworldKey }: Options = {},
 ) {
-  return new OlMap({
+  const map = new OlMap({
     target,
     layers: [new TileLayer({ source: createBasemapSource(vworldKey) })],
     view: new View({
@@ -28,4 +33,19 @@ export function createMap(
       constrainOnlyCenter: true,
     }),
   });
+
+  // 핀이 원 위에 오도록 나중에 올린다
+  const circleDraw = createCircleDraw(map);
+  const { layer, setCamps } = createCampLayer();
+  map.addLayer(layer);
+
+  return {
+    setCamps,
+    ...circleDraw,
+    onSelectCamp: (callback: (ids: string[]) => void) => onSelectCamp(map, layer, callback),
+    flyTo: (to: Parameters<typeof flyTo>[1]) => flyTo(map, to),
+    fitToCamps: (camps: Pick<CampSummary, "lat" | "lng">[]) => fitToCamps(map, camps),
+    destroy: () => map.dispose(),
+  };
 }
+export type CampMap = ReturnType<typeof createMap>;

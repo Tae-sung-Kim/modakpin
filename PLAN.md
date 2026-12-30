@@ -370,11 +370,11 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T3-2 campLayer (클러스터)**
   - 작업: `setCamps(CampSummary[])`, Cluster 소스(distance 40px), 클러스터 원+숫자 스타일, 단일 마커(전기 가능 여부로 색 구분). 좌표가 `null`인 캠핑장은 건너뛴다
   - 완료 조건: 단위 테스트 — 피처 개수, 좌표 변환(EPSG:4326 → 3857)
-- [ ] **T3-3 이벤트 API**
-  - 작업: `onSelectCamp(cb(id))`, 클러스터 클릭 시 확대, `flyTo`, `fitToCamps`
+- [x] **T3-3 이벤트 API**
+  - 작업: `createMap`이 돌려주는 객체의 메서드로 둔다. `onSelectCamp(cb(ids))` — 보통 1개, 좌표가 같아 끝까지 확대해도 풀리지 않는 묶음(2026-12-30 기준 12쌍)은 여러 개를 넘긴다. 클러스터 클릭 시 확대, `flyTo`, `fitToCamps`
   - 완료 조건: 단위 테스트 통과
-- [ ] **T3-4 영역 그리기 (원형 반경)**
-  - 작업: `startCircleDraw(cb({ lat, lng, radiusKm }))`, `clearDraw()`
+- [x] **T3-4 영역 그리기 (원형 반경)**
+  - 작업: `startCircleDraw(cb({ lat, lng, radiusKm }))`, `clearDraw()`. 가운데를 누른 채 끌어서 그린다(터치 포함)
   - 완료 조건: 단위 테스트 통과
 
 > map-core 규칙: `react`를 import하지 않는다. DOM 엘리먼트와 콜백만 다룬다.
@@ -391,7 +391,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - 작업: 전기/반려견/동계/유형 필터(`filterCamps`), 상태를 쿼리스트링에 반영, 결과 개수 표시
   - 완료 조건: Playwright — 필터 클릭 시 URL과 결과 개수 변경, 그 URL로 다시 열면 같은 결과
 - [ ] **T4-3 바텀시트 상세**
-  - 작업: 마커 선택 시 요약 시트(휴장이면 "휴장" 표시, 정보가 없으면 10장 문구), "자세히" 링크(`/camp/[id]`, 페이지는 T5-1에서 생성)
+  - 작업: 마커 선택 시 요약 시트(id가 여러 개면 목록에서 고르게 한다. 휴장이면 "휴장" 표시, 정보가 없으면 10장 문구), "자세히" 링크(`/camp/[id]`, 페이지는 T5-1에서 생성)
   - 완료 조건: Playwright — 마커 클릭 → 시트 표시, 링크 href 확인 (이동 검증은 T5-1 이후)
 - [ ] **T4-4 반경 검색 UI**
   - 작업: "내 위치"(Geolocation), "반경 그리기" → `findCampsNear` → 거리순 리스트

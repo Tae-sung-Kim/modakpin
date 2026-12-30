@@ -35,6 +35,8 @@ function clusterMarker(count: number) {
   });
 }
 
+export const CLUSTER_DISTANCE = 40;
+
 // 지도를 움직일 때마다 불리므로 같은 숫자는 다시 만들지 않는다
 const clusterMarkers = new Map<number, Style>();
 
@@ -55,7 +57,7 @@ export function campStyle(cluster: FeatureLike) {
 export function createCampLayer() {
   const source = new VectorSource<Feature<Point>>();
   const layer = new VectorLayer({
-    source: new Cluster({ source, distance: 40 }),
+    source: new Cluster({ source, distance: CLUSTER_DISTANCE }),
     style: campStyle,
   });
 
