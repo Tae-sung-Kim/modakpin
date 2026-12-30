@@ -284,15 +284,16 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 ### 5.1 Cloudflare 배포 설정
 
 ```jsonc
-// apps/web/wrangler.jsonc (초안 — T5-4에서 실제 Wrangler 문서 기준으로 확정)
+// apps/web/wrangler.jsonc (T5-4에서 Wrangler 문서로 확정)
 {
   "name": "modakpin",
-  "compatibility_date": "<작업일>",
+  "compatibility_date": "2026-12-30",
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page"
   },
-  "routes": [{ "pattern": "camp.taesunglab.com", "custom_domain": true }]
+  "routes": [{ "pattern": "camp.taesunglab.com", "custom_domain": true }],
+  "preview_urls": false
 }
 ```
 
@@ -417,8 +418,8 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
   - **위험**: Next 정적 내보내기는 페이지당 파일이 여러 개(HTML + RSC 페이로드 등, 약 5개 추정 — T5-1 빌드로 실측). 고캠핑은 약 3,100곳(공개 자료) → 약 15,500+개로 한도의 약 78%. 샘플 스냅샷(3~5곳)으로는 이 위험이 보이지 않는다.
   - 작업 추가: 스크립트는 `out/` 실측과 함께 **실제 스냅샷 캠핑장 수 × 페이지당 파일 수**로 예상치를 출력한다. 사용률이 90%를 넘으면 실패한다. `daily.yml`은 `wrangler deploy` 직전에 같은 점검을 돌린다. 대응안은 ① Workers Paid($5/월, 100,000개) ② 페이지당 출력 파일 수 줄이기(Next 설정 확인) 순서로 10장에 기록
   - 완료 조건: 스크립트가 CI에서 실행되고 한도 대비 사용률과 예상 사용률 출력
-- [ ] **T5-4 일일 동기화 + 배포 워크플로**
-  - 작업: `apps/web/wrangler.jsonc`(5.1 초안을 **현재 Wrangler 문서로 확인 후** 확정)와 `.github/workflows/daily.yml` — `schedule: '0 19 * * *'`(UTC = 04:00 KST) + `workflow_dispatch` + main push 시에도 배포(push 때는 sync만 생략). 순서: 운영 DB 마이그레이션(`db:migrate`, `DATABASE_URL_UNPOOLED`) → sync → export-snapshot → `pnpm --filter @modakpin/web build` → 파일 수 점검(T5-3) → `wrangler deploy`. `concurrency` 그룹을 두어 스케줄과 push 배포가 겹치지 않게 한다. `cloudflare/wrangler-action`은 현재 v4(문서로 재확인), pnpm 모노레포에서는 `packageManager: pnpm`을 지정하고 `wranglerVersion`은 생략(워크스페이스 devDependency 사용). 마이그레이션이나 동기화가 실패하면 배포 중단. 스케줄은 지연·누락될 수 있다(GitHub 안내)
+- [x] **T5-4 일일 동기화 + 배포 워크플로**
+  - 작업: `apps/web/wrangler.jsonc`(5.1 초안을 **현재 Wrangler 문서로 확인 후** 확정)와 `.github/workflows/daily.yml` — `schedule: '0 19 * * *'`(UTC = 04:00 KST) + `workflow_dispatch` + main push 시에도 배포(push 때는 sync만 생략). 순서: 운영 DB 마이그레이션(`db:migrate`, `DATABASE_URL_UNPOOLED`) → sync → export-snapshot → `pnpm --filter @modakpin/web build` → 파일 수 점검(T5-3) → `wrangler deploy`. `concurrency` 그룹을 두어 스케줄과 push 배포가 겹치지 않게 한다. 배포는 별도 Action 없이 워크스페이스에 설치한 `wrangler deploy`를 직접 실행한다. 마이그레이션이나 동기화가 실패하면 배포 중단. 스케줄은 지연·누락될 수 있다(GitHub 안내)
   - 완료 조건: YAML 파싱 성공(node로 확인) + 각 단계 명령이 로컬에서 동작 + `pnpm --filter @modakpin/web exec wrangler deploy --dry-run` 성공. 실제 실행은 Secrets가 필요하므로 T5-5에서 확인
 - [~] **T5-5 첫 배포 + 도메인 연결 (사람 작업)**
   - GitHub Secrets 입력: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DATABASE_URL`·`DATABASE_URL_UNPOOLED`(둘 다 **운영** Neon 브랜치), `GOCAMPING_SERVICE_KEY`
@@ -589,6 +590,7 @@ main이 상태(PLAN.md, git)를 독점하고, sub agent는 격리된 컨텍스�
 | 2026-12-30 | `/camps.json` 크기 실측: 3,108곳, gzip 175.7KB (상한 500KB) |
 | 2026-12-30 | 정적 파일 수 실측: 상세 페이지당 4개, 전체 약 12,600개로 무료 한도(20,000개)의 63%. 캠핑장이 약 4,300곳을 넘으면 점검이 실패한다(90%) |
 | 2026-12-30 | 웹 빌드는 Turborepo 캐시를 끈다. 결과 파일이 4만 개가 넘어 캐시에 넣는 시간(5분 이상)이 빌드(약 70초)보다 길다 |
+| 2026-12-30 | `wrangler deploy`가 출력하는 "Read N files"에는 폴더도 들어간다(약 22,000). 한도에 드는 파일 수는 `check-assets`가 센 값(약 12,600)이다 |
 
 ## 11. 착수 전 사람이 할 일
 

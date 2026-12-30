@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "modakpin",
+  "compatibility_date": "2026-12-30",
+  // Worker 코드 없이 정적 파일만 서비스한다
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "camp.taesunglab.com", "custom_domain": true }],
+  "preview_urls": false
+}

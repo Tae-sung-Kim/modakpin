@@ -1,0 +1,57 @@
+name: Daily sync and deploy
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # 매일 04:00 KST
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 스케줄과 push 배포가 겹치면 앞의 것이 끝날 때까지 기다린다
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # 한 단계라도 실패하면 배포하지 않고, 이미 떠 있는 사이트는 그대로 남는다
+      - name: Migrate database
+        run: pnpm --filter @modakpin/db db:migrate
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      - name: Sync GoCamping
+        if: github.event_name != 'push'
+        run: pnpm --filter @modakpin/sync-gocamping start
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GOCAMPING_SERVICE_KEY: ${{ secrets.GOCAMPING_SERVICE_KEY }}
+      - name: Export snapshot
+        run: pnpm --filter @modakpin/export-snapshot start
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Build
+        run: pnpm --filter @modakpin/web build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://camp.taesunglab.com
+          NEXT_PUBLIC_VWORLD_KEY: ${{ vars.NEXT_PUBLIC_VWORLD_KEY }}
+      - name: Check asset limits
+        run: pnpm --filter @modakpin/web check-assets
+      - name: Deploy
+        run: pnpm --filter @modakpin/web exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
