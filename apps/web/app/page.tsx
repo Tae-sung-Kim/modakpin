@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CampExplorer } from "@/components/CampExplorer";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -10,7 +11,10 @@ export default function HomePage() {
         <h1 className="text-xl font-extrabold">모닥핀</h1>
         <p className="text-sm">오늘 밤 모닥불, 어디서 피울까?</p>
       </header>
-      <CampExplorer />
+      {/* 조건을 주소에서 읽어서 정적 HTML에는 넣을 수 없다 */}
+      <Suspense fallback={<div className="flex-1 bg-mist" />}>
+        <CampExplorer />
+      </Suspense>
     </>
   );
 }

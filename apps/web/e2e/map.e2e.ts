@@ -22,7 +22,7 @@ test("지도에 캠핑장을 그리고 목록은 한 번만 받는다", async ({
   });
   await page.goto("/");
   await expect.poll(() => pinPixels(page)).toBeGreaterThan(100);
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.getByRole("status")).toHaveText("캠핑장 5곳");
   expect(requests).toBe(1);
 });
 

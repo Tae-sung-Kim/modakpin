@@ -387,7 +387,7 @@ Snapshot    = { generatedAt: string; camps: CampDetail[] }  // apps/web/data/cam
 - [x] **T4-1 메인 지도 페이지**
   - 작업: 지도 컴포넌트를 클라이언트 전용으로 로드, `loadCamps("")` → `setCamps`로 **전 캠핑장** 표시. 로딩 표시, 실패 시 안내와 "다시 시도" 버튼
   - 완료 조건: Playwright — 지도 캔버스 렌더, `/camps.json` 요청 1회 확인, 요청 실패 시 "다시 시도" 표시
-- [ ] **T4-2 필터칩 + URL 동기화**
+- [x] **T4-2 필터칩 + URL 동기화**
   - 작업: 전기/반려견/동계/유형 필터(`filterCamps`), 상태를 쿼리스트링에 반영, 결과 개수 표시
   - 완료 조건: Playwright — 필터 클릭 시 URL과 결과 개수 변경, 그 URL로 다시 열면 같은 결과
 - [ ] **T4-3 바텀시트 상세**
